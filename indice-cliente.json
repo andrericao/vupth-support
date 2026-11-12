@@ -255,13 +255,15 @@
   {
     "arquivo": "artigos/cliente/excluir-conta.html",
     "titulo": "Excluir a sua conta",
-    "resumo": "Apagar a conta e os seus dados do Vupth.",
+    "resumo": "Como apagar a conta e o que acontece com os seus dados.",
     "palavras": [
       "excluir conta",
       "apagar conta",
       "deletar",
       "dados",
-      "privacidade"
+      "privacidade",
+      "deletar conta",
+      "lgpd"
     ],
     "categoria": "Conta e senha",
     "publico": "cliente"
