@@ -26,7 +26,13 @@ describe.each([
     expect(html).toContain("Anonimizado:");
     expect(html).toContain("Usuário removido");
     expect(html).toContain("Mantido sem identificar você:");
+    expect(html).toContain("chave Pix");
+    expect(html).toContain("Registro técnico:");
     expect(html).toContain("vale na hora, sem período extra de armazenamento");
+  });
+
+  it("deixa o CPF e o prazo dos backups marcados para o André", () => {
+    expect(html).toContain("<!-- PENDENTE (André): CPF e prazo dos backups");
   });
 
   it("não cita e-mail nem promete retenção financeira", () => {
