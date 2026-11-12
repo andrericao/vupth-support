@@ -13,7 +13,7 @@ describe.each([
   const html = ler(arquivo);
 
   it("diz o nome do app e o desenvolvedor", () => {
-    expect(html).toContain(`App: <b>${app}</b>, da Vupth`);
+    expect(html).toContain(`App: <b>${app}</b>, do desenvolvedor <b>andrericao</b>`);
   });
 
   it("tem as etapas", () => {
@@ -31,13 +31,14 @@ describe.each([
     expect(html).toContain("vale na hora, sem período extra de armazenamento");
   });
 
-  it("deixa o CPF e o prazo dos backups marcados para o André", () => {
-    expect(html).toContain("<!-- PENDENTE (André): CPF e prazo dos backups");
+  it("diz o prazo dos backups e deixa o CPF marcado para o André", () => {
+    expect(html).toContain("cópia de segurança pode manter os dados por até 30 dias");
+    expect(html).toContain("<!-- PENDENTE (André): CPF.");
   });
 
   it("não cita e-mail nem promete retenção financeira", () => {
     expect(html).not.toMatch(/[\w.-]+@[\w-]+\.\w+/);
-    expect(html).not.toMatch(/fiscal|nota fiscal|\d+ anos/i);
+    expect(html).not.toMatch(/fiscal|\d+ anos/i);
   });
 
   it("está no índice do perfil", () => {
