@@ -31,9 +31,10 @@ describe.each([
     expect(html).toContain("vale na hora, sem período extra de armazenamento");
   });
 
-  it("diz o prazo dos backups e deixa o CPF marcado para o André", () => {
+  it("diz o prazo dos backups e que o CPF é apagado", () => {
     expect(html).toContain("cópia de segurança pode manter os dados por até 30 dias");
-    expect(html).toContain("<!-- PENDENTE (André): CPF.");
+    expect(html).toContain("o CPF (de quem informou)");
+    expect(html).not.toContain("PENDENTE");
   });
 
   it("não cita e-mail nem promete retenção financeira", () => {
