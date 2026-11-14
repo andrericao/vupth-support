@@ -25,4 +25,31 @@ describe("páginas legais", () => {
     pagina("termos.html", "/termos.html");
     expect(document.body.textContent).toMatch(/multa de R\$ 3,00/);
   });
+
+  // termos-iguais-por-tipo (DEC-207): cada parte é o texto inteiro que o app daquele tipo mostra.
+  test.each([
+    ["termos.html", ["Aceitação", "O serviço", "Sua conta"]],
+    ["privacidade.html", ["Quem somos", "Com quem compartilhamos", "Notificações", "Por quanto tempo guardamos", "Seus direitos"]],
+  ])("%s: cada parte é completa, numerada de 1 em diante, com os itens comuns", (arquivo, comuns) => {
+    pagina(arquivo, "/" + arquivo);
+    ["cliente", "profissional"].forEach((id) => {
+      const parte = document.querySelector(`section#${id}.parte`);
+      const itens = [...parte.querySelectorAll("h3")].map((h) => h.textContent);
+      itens.forEach((t, i) => expect(t.startsWith(`${i + 1}. `)).toBe(true));
+      expect(itens.slice(0, comuns.length).map((t) => t.replace(/^\d+\. /, ""))).toEqual(comuns);
+    });
+    expect(document.querySelector("main > h2")).toBeNull();
+  });
+
+  test("cada parte linka só o artigo de exclusão do seu tipo; o site de ajuda fica fora das partes", () => {
+    pagina("privacidade.html", "/privacidade.html");
+    const cli = document.getElementById("cliente").innerHTML;
+    const pro = document.getElementById("profissional").innerHTML;
+    expect(cli).toContain("/artigos/cliente/excluir-conta.html");
+    expect(cli).not.toContain("/artigos/parceiro/");
+    expect(pro).toContain("/artigos/parceiro/excluir-conta.html");
+    expect(pro).not.toContain("/artigos/cliente/");
+    expect(document.querySelector("section#site.parte h2").textContent).toBe("Este site de ajuda");
+    expect(cli + pro).not.toContain("Este site de ajuda");
+  });
 });
