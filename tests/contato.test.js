@@ -17,6 +17,13 @@ describe("contato", () => {
     expect(f.elements.assunto.value).toBe("Feedback sobre o app");
   });
 
+  test("avisa para não escrever CPF, senha ou cartão e diz para que serve o nome e o e-mail (LGPD, DEC-204)", () => {
+    pagina("contato.html", "/contato.html");
+    const t = document.getElementById("aviso-dados").textContent;
+    expect(t).toMatch(/CPF, senha ou dados de cartão/);
+    expect(t).toMatch(/só para responder/);
+  });
+
   test("valores desconhecidos na URL são ignorados", () => {
     pagina("contato.html", "/contato.html?perfil=xyz&categoria=nada");
     roda("contato.js");
