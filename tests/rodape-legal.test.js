@@ -16,6 +16,17 @@ describe("rodapé legal", () => {
     expect(ultimo).toMatch(/<footer class="rodape-legal" aria-label="Termos e privacidade"><a href="\/termos\.html">Termos de uso<\/a> · <a href="\/privacidade\.html">Política de privacidade<\/a><\/footer>$/);
   });
 
+  test.each(paginas)("%s pede o estilo com a versão, para o CSS novo chegar junto com o HTML", (f) => {
+    const html = fs.readFileSync(path.join(raiz, f), "utf8");
+    expect(html).toMatch(/href="(\.\.\/\.\.\/|\/)?estilo\.css\?v=\d{8}"/);
+  });
+
+  test("CSS e JS do site não ficam presos no cache por horas", () => {
+    const h = fs.readFileSync(path.join(raiz, "_headers"), "utf8");
+    expect(h).toMatch(/\/\*\.css\n\s+Cache-Control: public, max-age=300/);
+    expect(h).toMatch(/\/\*\.js\n\s+Cache-Control: public, max-age=300/);
+  });
+
   test("a linha é pequena, centralizada e em textSecondary", () => {
     const css = fs.readFileSync(path.join(raiz, "estilo.css"), "utf8");
     const regra = css.match(/\.rodape-legal \{([^}]*)\}/)[1];

@@ -6,3 +6,10 @@
 
 /*.json
   Cache-Control: public, max-age=300
+
+# Estilo e scripts revalidam em 5 min (14/11: o rodapé novo chegou sem o CSS novo, preso no cache de 4 h).
+/*.css
+  Cache-Control: public, max-age=300
+
+/*.js
+  Cache-Control: public, max-age=300
