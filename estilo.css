@@ -300,6 +300,28 @@ h2, h3 { font-weight: 700; } /* heading */
 
 /* artigos-por-recurso: faixa quando a chave não vale para todos */
 .faixa-parcial { background: var(--surface-alt); color: var(--on-green-tint); border-radius: var(--radius-xl); padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; font-size: var(--fs-sm); font-weight: 600; }
-/* termos-sempre-no-rodape (André, 14/11): uma linha centralizada, último elemento da tela, fonte pequena, textSecondary */
-.rodape-legal { text-align: center; color: var(--text-secondary); font-size: var(--fs-sm); padding: 0 var(--sp-4) var(--sp-6); }
+/* rodape-em-colunas (André, 14/11): faixa larga no fim da página; logotipo à esquerda, colunas à direita;
+   linha final com © à esquerda e os termos à direita. No celular, as colunas empilham.
+   Cores: surface + textPrimary/textSecondary (sem token próprio de rodapé; pedido à Design). */
+.rodape-site { background: var(--surface); color: var(--text-secondary); border-top: 1px solid var(--border); margin-top: var(--sp-12); font-size: var(--fs-sm); }
+.rodape-topo, .rodape-base { max-width: 1100px; margin: 0 auto; padding: var(--sp-8) var(--sp-4); }
+.rodape-topo { display: flex; flex-wrap: wrap; gap: var(--sp-8); justify-content: space-between; }
+.rodape-marca { align-self: flex-start; }
+.rodape-colunas { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: var(--sp-6); flex: 1; max-width: 820px; }
+.rodape-colunas h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); color: var(--text-primary); }
+.rodape-colunas ul { list-style: none; margin: 0; padding: 0; }
+.rodape-colunas li { margin: 0 0 var(--sp-2); }
+.rodape-site a { color: var(--text-secondary); text-decoration: none; }
+.rodape-site a:hover, .rodape-site a:focus-visible { color: var(--text-primary); text-decoration: underline; }
+.rodape-marca, .rodape-site .rodape-marca:hover { color: var(--text-primary); text-decoration: none; }
+.rodape-nota { font-size: var(--fs-xs); }
+.rodape-base { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: var(--sp-4); padding-bottom: var(--sp-6); }
+/* termos-sempre-no-rodape (André, 14/11): o último elemento da tela, fonte pequena, textSecondary */
+.rodape-legal { margin: 0; color: var(--text-secondary); font-size: var(--fs-sm); }
 .rodape-legal a { color: var(--text-secondary); }
+@media (max-width: 719px) {
+  .rodape-topo { flex-direction: column; gap: var(--sp-6); }
+  .rodape-colunas { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .rodape-colunas > div { border-bottom: 1px solid var(--border); padding-bottom: var(--sp-4); }
+  .rodape-base { flex-direction: column; text-align: center; }
+}

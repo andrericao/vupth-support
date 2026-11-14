@@ -31,6 +31,10 @@ def alvo(origem, ref):
     return RAIZ / ref.lstrip("/") if ref.startswith("/") else origem.parent / ref
 
 
+# Rotas do _redirects (ex.: /cliente abre a home por perfil) também são destinos válidos.
+ROTAS = {l.split()[0] for l in (RAIZ / "_redirects").read_text(encoding="utf-8").splitlines()
+         if l.strip() and not l.startswith("#") and "*" not in l.split()[0]}
+
 htmls = sorted(p for p in RAIZ.rglob("*.html") if ".git" not in p.parts and "node_modules" not in p.parts)
 for p in htmls:
     l = Lê()
@@ -40,6 +44,8 @@ for p in htmls:
         erros.append(f"{rel}: id repetido '{i}'")
     for ref in l.links:
         if re.match(r"^(https?:|mailto:|tel:|data:|javascript:|#)", ref) or not ref:
+            continue
+        if ref.split("#")[0].split("?")[0] in ROTAS:
             continue
         t = alvo(p, ref)
         if t is None:

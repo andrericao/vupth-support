@@ -8,17 +8,41 @@ const paginas = fs.readdirSync(raiz).filter((f) => f.endsWith(".html"))
   .concat(["cliente", "parceiro", "recursos"].flatMap((d) =>
     fs.readdirSync(path.join(raiz, "artigos", d)).filter((f) => f.endsWith(".html")).map((f) => `artigos/${d}/${f}`)));
 
-describe("rodapé legal", () => {
-  test.each(paginas)("%s termina com Termos de uso · Política de privacidade", (f) => {
+const LEGAL = '<div class="rodape-base"><span>© 2026 VUPTH</span><p class="rodape-legal"><a href="/termos.html">Termos de uso</a> · <a href="/privacidade.html">Política de privacidade</a></p></div>';
+const regra = (css, sel) => css.match(new RegExp(`\\n${sel.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`))[1];
+
+describe("rodapé em colunas e termos sempre no fim (rodape-em-colunas, termos-sempre-no-rodape)", () => {
+  test.each(paginas)("%s termina com o rodapé do site, e o rodapé termina com © e os termos", (f) => {
     const html = fs.readFileSync(path.join(raiz, f), "utf8");
     const corpo = html.replace(/<script[\s\S]*?<\/script>/gi, "");
     const ultimo = corpo.slice(0, corpo.lastIndexOf("</body>")).trim();
-    expect(ultimo).toMatch(/<footer class="rodape-legal" aria-label="Termos e privacidade"><a href="\/termos\.html">Termos de uso<\/a> · <a href="\/privacidade\.html">Política de privacidade<\/a><\/footer>$/);
+    expect(ultimo.endsWith(`${LEGAL}\n</footer>`)).toBe(true);
+    expect(ultimo.match(/<footer[\s\S]*$/)[0].startsWith('<footer class="rodape-site"')).toBe(true);
+    expect(html.match(/<footer/g)).toHaveLength(1);
+  });
+
+  test.each(paginas)("%s tem o logotipo e as 4 colunas, iguais em todas as páginas", (f) => {
+    const html = fs.readFileSync(path.join(raiz, f), "utf8");
+    const rodape = html.match(/<footer class="rodape-site"[\s\S]*<\/footer>/)[0];
+    const daHome = fs.readFileSync(path.join(raiz, "index.html"), "utf8").match(/<footer class="rodape-site"[\s\S]*<\/footer>/)[0];
+    expect(rodape).toBe(daHome);
+    expect(rodape).toContain('class="marca-link rodape-marca"><span class="logo-v" role="img" aria-label="VUPTH">');
+    expect([...rodape.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1])).toEqual(["Cliente", "Profissional", "Ajuda", "VUPTH"]);
+  });
+
+  test("links internos do rodapé apontam para páginas que existem (ou para as rotas de perfil)", () => {
+    const html = fs.readFileSync(path.join(raiz, "index.html"), "utf8");
+    const rodape = html.match(/<footer class="rodape-site"[\s\S]*<\/footer>/)[0];
+    const rotas = fs.readFileSync(path.join(raiz, "_redirects"), "utf8");
+    [...rodape.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).forEach((h) => {
+      if (fs.existsSync(path.join(raiz, h))) return;
+      expect(rotas).toMatch(new RegExp(`^${h} `, "m"));
+    });
   });
 
   test.each(paginas)("%s pede o estilo com a versão, para o CSS novo chegar junto com o HTML", (f) => {
     const html = fs.readFileSync(path.join(raiz, f), "utf8");
-    expect(html).toMatch(/href="(\.\.\/\.\.\/|\/)?estilo\.css\?v=\d{8}"/);
+    expect(html).toMatch(/href="(\.\.\/\.\.\/|\/)?estilo\.css\?v=20261115"/);
   });
 
   test("CSS e JS do site não ficam presos no cache por horas", () => {
@@ -27,11 +51,19 @@ describe("rodapé legal", () => {
     expect(h).toMatch(/\/\*\.js\n\s+Cache-Control: public, max-age=300/);
   });
 
-  test("a linha é pequena, centralizada e em textSecondary", () => {
+  test("os termos ficam em fonte pequena e textSecondary; © à esquerda e termos à direita", () => {
     const css = fs.readFileSync(path.join(raiz, "estilo.css"), "utf8");
-    const regra = css.match(/\.rodape-legal \{([^}]*)\}/)[1];
-    expect(regra).toMatch(/text-align: center/);
-    expect(regra).toMatch(/color: var\(--text-secondary\)/);
-    expect(regra).toMatch(/font-size: var\(--fs-sm\)/);
+    expect(regra(css, ".rodape-legal")).toMatch(/color: var\(--text-secondary\)/);
+    expect(regra(css, ".rodape-legal")).toMatch(/font-size: var\(--fs-sm\)/);
+    expect(regra(css, ".rodape-base")).toMatch(/justify-content: space-between/);
+  });
+
+  test("faixa com cor de token, 4 colunas no computador e empilhadas no celular", () => {
+    const css = fs.readFileSync(path.join(raiz, "estilo.css"), "utf8");
+    expect(regra(css, ".rodape-site")).toMatch(/background: var\(--surface\)/);
+    expect(regra(css, ".rodape-colunas")).toMatch(/grid-template-columns: repeat\(4,/);
+    const celular = css.match(/@media \(max-width: 719px\) \{([\s\S]*?)\n\}/)[1];
+    expect(celular).toMatch(/\.rodape-colunas \{ grid-template-columns: 1fr;/);
+    expect(celular).toMatch(/\.rodape-base \{ flex-direction: column; text-align: center; \}/);
   });
 });

@@ -37,9 +37,11 @@ describe.each([
     expect(html).not.toContain("PENDENTE");
   });
 
+  // O texto do artigo (o <main>); o rodapé do site, igual em todas as páginas, mostra o contato@ (DEC-180).
   it("não cita e-mail nem promete retenção financeira", () => {
-    expect(html).not.toMatch(/[\w.-]+@[\w-]+\.\w+/);
-    expect(html).not.toMatch(/fiscal|\d+ anos/i);
+    const texto = html.match(/<main[\s\S]*<\/main>/)[0];
+    expect(texto).not.toMatch(/[\w.-]+@[\w-]+\.\w+/);
+    expect(texto).not.toMatch(/fiscal|\d+ anos/i);
   });
 
   it("está no índice do perfil", () => {
