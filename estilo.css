@@ -300,3 +300,6 @@ h2, h3 { font-weight: 700; } /* heading */
 
 /* artigos-por-recurso: faixa quando a chave não vale para todos */
 .faixa-parcial { background: var(--surface-alt); color: var(--on-green-tint); border-radius: var(--radius-xl); padding: var(--sp-3) var(--sp-4); margin: var(--sp-4) 0; font-size: var(--fs-sm); font-weight: 600; }
+/* termos-sempre-no-rodape (André, 14/11): uma linha centralizada, último elemento da tela, fonte pequena, textSecondary */
+.rodape-legal { text-align: center; color: var(--text-secondary); font-size: var(--fs-sm); padding: 0 var(--sp-4) var(--sp-6); }
+.rodape-legal a { color: var(--text-secondary); }
