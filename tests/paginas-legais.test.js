@@ -52,4 +52,30 @@ describe("páginas legais", () => {
     expect(document.querySelector("section#site.parte h2").textContent).toBe("Este site de ajuda");
     expect(cli + pro).not.toContain("Este site de ajuda");
   });
+
+  // termos-com-as-finalidades (DEC-204): cada dado com finalidade e base legal, por tipo de usuário.
+  test("privacidade: cada parte diz o que coleta, para quê e a base legal; a do profissional separa a loja", () => {
+    pagina("privacidade.html", "/privacidade.html");
+    const cli = document.getElementById("cliente").textContent;
+    const pro = document.getElementById("profissional").textContent;
+    [cli, pro].forEach((p) => {
+      expect(p).toMatch(/O que coletamos, para que e com quem compartilhamos/);
+      expect(p).toMatch(/Base: execução de contrato/);
+      expect(p).toMatch(/Base: consentimento/);
+      expect(p).toMatch(/Base: legítimo interesse/);
+      expect(p).toMatch(/6 meses/);
+      expect(p).toMatch(/painel interno/);
+      expect(p).toMatch(/Fale com o encarregado/);
+    });
+    expect(cli).toMatch(/O app não pede o seu CPF/);
+    expect(pro).toMatch(/obrigação legal/);
+    expect(pro).toMatch(/Dados da loja/);
+  });
+
+  test("privacidade: o site de ajuda diz os prazos da mensagem (12 meses) e do voto (90 dias)", () => {
+    pagina("privacidade.html", "/privacidade.html");
+    const s = document.getElementById("site").textContent;
+    expect(s).toMatch(/12 meses/);
+    expect(s).toMatch(/90 dias/);
+  });
 });
