@@ -42,7 +42,7 @@ describe("rodapé em colunas e termos sempre no fim (rodape-em-colunas, termos-s
 
   test.each(paginas)("%s pede o estilo com a versão, para o CSS novo chegar junto com o HTML", (f) => {
     const html = fs.readFileSync(path.join(raiz, f), "utf8");
-    expect(html).toMatch(/href="(\.\.\/\.\.\/|\/)?estilo\.css\?v=20261115"/);
+    expect(html).toMatch(/href="(\.\.\/\.\.\/|\/)?estilo\.css\?v=20261116"/);
   });
 
   test("CSS e JS do site não ficam presos no cache por horas", () => {
@@ -65,5 +65,14 @@ describe("rodapé em colunas e termos sempre no fim (rodape-em-colunas, termos-s
     const celular = css.match(/@media \(max-width: 719px\) \{([\s\S]*?)\n\}/)[1];
     expect(celular).toMatch(/\.rodape-colunas \{ grid-template-columns: 1fr;/);
     expect(celular).toMatch(/\.rodape-base \{ flex-direction: column; text-align: center; \}/);
+  });
+
+  // rodape-no-fim-da-pagina (André, 15/11): em tela larga o rodapé ficava no meio, com vazio embaixo.
+  test("o corpo é uma coluna de altura da janela e o rodapé é empurrado para o fim", () => {
+    const css = fs.readFileSync(path.join(raiz, "estilo.css"), "utf8");
+    const corpo = css.match(/\nbody \{([^}]*)\}/)[1];
+    expect(corpo).toMatch(/min-height: 100dvh/);
+    expect(corpo).toMatch(/display: flex; flex-direction: column/);
+    expect(regra(css, ".rodape-site")).toMatch(/margin-top: auto/);
   });
 });
