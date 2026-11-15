@@ -89,14 +89,29 @@ describe("páginas legais", () => {
     expect(c).toMatch(/3º atraso gera multa de R\$ 5,00/);
   });
 
-  test("privacidade: o histórico não é apagado; após 5 anos o acesso é por e-mail; sem 'apagados ou anonimizados'", () => {
+  // termos-retencao-por-categoria (DEC-214, DEC-215, DEC-217): modelo da Uber até o advogado.
+  test("privacidade: guarda por categoria (7 anos), exclusão em 30 dias com exceções, atendimento fica; sem 'não são apagados' nem 5 anos", () => {
     pagina("privacidade.html", "/privacidade.html");
     ["cliente", "profissional"].forEach((id) => {
       const p = document.getElementById(id).textContent;
-      expect(p).toMatch(/não são apagados/);
-      expect(p).toMatch(/5 anos/);
-      expect(p).toMatch(/pedido por e-mail/);
-      expect(p).not.toMatch(/apagados ou anonimizados/);
+      expect(p).toMatch(/Prazos provisórios/);
+      expect(p).toMatch(/7 anos da coleta/);
+      expect(p).toMatch(/apagamos os seus dados pessoais em até 30 dias, exceto/);
+      expect(p).toMatch(/pendências[^.]*litígio/);
+      expect(p).toMatch(/usuário removido/);
+      expect(p).toMatch(/6 meses/);
+      expect(p).not.toMatch(/não são apagados|5 anos|deixa de mostrar|apagados ou anonimizados/);
+      ["acesso", "eliminação ou a anonimização", "bloqueio", "oposição|se opor", "compartilhamos", "decisão tomada só por sistema", "ANPD"].forEach((d) => expect(p).toMatch(new RegExp(d)));
+    });
+  });
+
+  test("termos: ao excluir a conta, apagados exceto o que a lei manda guardar; o atendimento fica", () => {
+    pagina("termos.html", "/termos.html");
+    ["cliente", "profissional"].forEach((id) => {
+      const p = document.getElementById(id).textContent;
+      expect(p).toMatch(/exceto o que a lei manda guardar/);
+      expect(p).toMatch(/atendimento continua para as outras partes/);
+      expect(p).not.toMatch(/5 anos|não são apagados/);
     });
   });
 });
