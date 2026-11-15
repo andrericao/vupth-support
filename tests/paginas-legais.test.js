@@ -79,4 +79,24 @@ describe("páginas legais", () => {
     expect(s).toMatch(/12 meses/);
     expect(s).toMatch(/90 dias/);
   });
+
+  // termos-multa-e-guarda-dos-dados (DEC-211, DEC-212)
+  test("termos: multa de cancelamento R$ 3,00 (1 hora ou menos) e R$ 5,00 (30 minutos ou menos) e a multa por atraso", () => {
+    pagina("termos.html", "/termos.html");
+    const c = document.getElementById("cliente").textContent;
+    expect(c).toMatch(/1 hora ou menos[^.]*multa de R\$ 3,00/);
+    expect(c).toMatch(/30 minutos ou menos[^.]*R\$ 5,00/);
+    expect(c).toMatch(/3º atraso gera multa de R\$ 5,00/);
+  });
+
+  test("privacidade: o histórico não é apagado; após 5 anos o acesso é por e-mail; sem 'apagados ou anonimizados'", () => {
+    pagina("privacidade.html", "/privacidade.html");
+    ["cliente", "profissional"].forEach((id) => {
+      const p = document.getElementById(id).textContent;
+      expect(p).toMatch(/não são apagados/);
+      expect(p).toMatch(/5 anos/);
+      expect(p).toMatch(/pedido por e-mail/);
+      expect(p).not.toMatch(/apagados ou anonimizados/);
+    });
+  });
 });
