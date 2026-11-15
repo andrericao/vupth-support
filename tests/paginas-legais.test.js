@@ -66,6 +66,7 @@ describe("páginas legais", () => {
       expect(p).toMatch(/6 meses/);
       expect(p).toMatch(/painel interno/);
       expect(p).toMatch(/Fale com o encarregado/);
+      expect(p).toMatch(/estudos estatísticos/);
     });
     expect(cli).toMatch(/O app não pede o seu CPF/);
     expect(pro).toMatch(/obrigação legal/);
