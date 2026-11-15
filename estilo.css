@@ -327,3 +327,9 @@ h2, h3 { font-weight: 700; } /* heading */
   .rodape-colunas > div { border-bottom: 1px solid var(--border); padding-bottom: var(--sp-4); }
   .rodape-base { flex-direction: column; text-align: center; }
 }
+
+/* logo-sobre-o-botao-de-tema (André, 15/11): no celular o botão de tema entra na linha do topo, ao lado da logo, sem sobrepor */
+@media (max-width: 719px) {
+  .topo-marca { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .topo-marca .tema-ctl { position: static; flex: none; }
+}

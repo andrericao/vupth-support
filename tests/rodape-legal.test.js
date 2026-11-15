@@ -42,7 +42,7 @@ describe("rodapé em colunas e termos sempre no fim (rodape-em-colunas, termos-s
 
   test.each(paginas)("%s pede o estilo com a versão, para o CSS novo chegar junto com o HTML", (f) => {
     const html = fs.readFileSync(path.join(raiz, f), "utf8");
-    expect(html).toMatch(/href="(\.\.\/\.\.\/|\/)?estilo\.css\?v=20261116"/);
+    expect(html).toMatch(/href="(\.\.\/\.\.\/|\/)?estilo\.css\?v=20261117"/);
   });
 
   test("CSS e JS do site não ficam presos no cache por horas", () => {
@@ -74,5 +74,15 @@ describe("rodapé em colunas e termos sempre no fim (rodape-em-colunas, termos-s
     expect(corpo).toMatch(/min-height: 100dvh/);
     expect(corpo).toMatch(/display: flex; flex-direction: column/);
     expect(regra(css, ".rodape-site")).toMatch(/margin-top: auto/);
+  });
+
+  // logo-sobre-o-botao-de-tema (André, 15/11): no celular o botão não pode cobrir a logo.
+  test("no celular o topo é uma linha: logo e botão de tema lado a lado, sem posição absoluta", () => {
+    const css = fs.readFileSync(path.join(raiz, "estilo.css"), "utf8");
+    const bloco = css.match(/@media \(max-width: 719px\) \{\n {2}\.topo-marca \{([^}]*)\}\n {2}\.topo-marca \.tema-ctl \{([^}]*)\}/);
+    expect(bloco).not.toBeNull();
+    expect(bloco[1]).toMatch(/display: flex/);
+    expect(bloco[1]).toMatch(/justify-content: space-between/);
+    expect(bloco[2]).toMatch(/position: static/);
   });
 });
