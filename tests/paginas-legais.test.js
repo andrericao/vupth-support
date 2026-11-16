@@ -101,6 +101,7 @@ describe("páginas legais", () => {
       expect(p).toMatch(/texto aleatório[^.]*não leva até a pessoa/);
       expect(p).not.toMatch(/usuário removido/);
       expect(p).toMatch(/6 meses/);
+      expect(p).toMatch(/respondemos em até 15 dias/);
       expect(p).not.toMatch(/não são apagados|5 anos|deixa de mostrar|apagados ou anonimizados/);
       ["acesso", "eliminação ou a anonimização", "bloqueio", "oposição|se opor", "compartilhamos", "decisão tomada só por sistema", "ANPD"].forEach((d) => expect(p).toMatch(new RegExp(d)));
     });
