@@ -98,7 +98,8 @@ describe("páginas legais", () => {
       expect(p).toMatch(/7 anos da coleta/);
       expect(p).toMatch(/apagamos os seus dados pessoais em até 30 dias, exceto/);
       expect(p).toMatch(/pendências[^.]*litígio/);
-      expect(p).toMatch(/usuário removido/);
+      expect(p).toMatch(/texto aleatório[^.]*não leva até a pessoa/);
+      expect(p).not.toMatch(/usuário removido/);
       expect(p).toMatch(/6 meses/);
       expect(p).not.toMatch(/não são apagados|5 anos|deixa de mostrar|apagados ou anonimizados/);
       ["acesso", "eliminação ou a anonimização", "bloqueio", "oposição|se opor", "compartilhamos", "decisão tomada só por sistema", "ANPD"].forEach((d) => expect(p).toMatch(new RegExp(d)));
@@ -113,5 +114,14 @@ describe("páginas legais", () => {
       expect(p).toMatch(/atendimento continua para as outras partes/);
       expect(p).not.toMatch(/5 anos|não são apagados/);
     });
+  });
+
+  // foto-do-cliente-nos-termos (DEC-218)
+  test("privacidade do cliente: a foto de perfil, quem a vê e a exclusão", () => {
+    pagina("privacidade.html", "/privacidade.html");
+    const c = document.getElementById("cliente").textContent;
+    expect(c).toMatch(/Foto de perfil[^.]*opcional/);
+    expect(c).toMatch(/profissional que atende e o dono da loja veem a sua foto/);
+    expect(c).toMatch(/apagada ao excluir a conta/);
   });
 });
