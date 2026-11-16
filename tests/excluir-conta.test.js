@@ -24,7 +24,7 @@ describe.each([
   it("diz o que é apagado, anonimizado e mantido, e o prazo", () => {
     expect(html).toContain("Apagado de vez:");
     expect(html).toContain("Anonimizado:");
-    expect(html).toContain("Usuário removido");
+    expect(html).toContain("texto aleatório");
     expect(html).toContain("Mantido sem identificar você:");
     expect(html).toContain("chave Pix");
     expect(html).toContain("Registro técnico:");

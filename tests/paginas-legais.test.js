@@ -125,3 +125,14 @@ describe("páginas legais", () => {
     expect(c).toMatch(/apagada ao excluir a conta/);
   });
 });
+
+// DEC-219: os artigos de exclusão seguem a Política (código aleatório, sem "usuário removido").
+describe("artigos de excluir conta", () => {
+  test.each(["cliente", "parceiro"])("%s: texto aleatório, foto apagada, sem 'usuário removido'", (t) => {
+    pagina(`artigos/${t}/excluir-conta.html`, `/artigos/${t}/excluir-conta.html`);
+    const c = document.body.textContent;
+    expect(c).toMatch(/texto aleatório[^.]*não leva até você/);
+    expect(c).toMatch(/foto é apagada/);
+    expect(c).not.toMatch(/[Uu]suário removido|Não há retenção/);
+  });
+});
