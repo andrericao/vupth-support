@@ -1,8 +1,7 @@
-// modo-escuro-oculto (DEC-229): o tema fica fixo no claro e o botão Claro/Escuro não aparece.
-// Os estilos escuros continuam no estilo.css, guardados. Para voltar: MOSTRAR_ESCURO = true
-// (e restaurar o script inline do <head> de cada página, que hoje põe data-tema="claro").
+// alternar-tema-claro-escuro: um botão claro/escuro (um-botao-de-tema-como-o-docs); sem escolha, vale o sistema. A escolha fica no aparelho
+// (localStorage, com try/catch) e é aplicada no <head>, antes de pintar, para não piscar.
+// "sistema" é o padrão: sem atributo, vale o prefers-color-scheme do estilo.css.
 (function () {
-  var MOSTRAR_ESCURO = false;
   var CHAVE = "vupth-tema";
 
   function le() {
@@ -24,6 +23,7 @@
     else raiz.setAttribute("data-tema", tema);
   }
 
+  // Um só botão, como no vupth-docs: mostra o tema para onde vai ("☀️ Claro" no escuro, "🌙 Escuro" no claro).
   function escuro() {
     var t = document.documentElement.getAttribute("data-tema");
     return t ? t === "escuro" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -54,10 +54,6 @@
     onde.insertBefore(grupo, onde.firstChild);
   }
 
-  if (!MOSTRAR_ESCURO) {
-    aplica("claro");
-    return;
-  }
   aplica(le());
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", monta);
   else monta();
