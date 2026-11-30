@@ -4,47 +4,158 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fale com a gente · Suporte Vupth</title>
+<meta name="description" content="Fale com a equipe do Suporte Vupth.">
 <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/marca/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/marca/apple-touch-icon-180.png">
 <script>try{var t=localStorage.getItem("vupth-tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=20261117">
-<script src="/tema.js"></script>
+<link rel="stylesheet" href="/estilo.css?v=20261130">
+<script src="/base.js?v=20261130" defer></script>
+<script src="/contato.js?v=20261130" defer></script>
 </head>
-<body>
-<header class="topo-marca"><a href="/index.html" class="marca-link"><span class="logo-v" role="img" aria-label="VUPTH"></span> VUPTH</a></header>
-<main class="conteudo">
-  <h1>Fale com a gente</h1>
-  <p id="aviso" class="ajuda" role="status"></p>
-  <form id="form" novalidate>
-    <p><label>Seu nome<br><input type="text" name="nome" required maxlength="100"></label></p>
-    <p><label>Seu e-mail (para a resposta)<br><input name="email" type="email" required maxlength="200"></label></p>
-    <p><label>Qual o seu perfil<br>
-      <select name="perfil"><option value="cliente">Cliente</option><option value="profissional">Profissional</option><option value="dono">Dono</option></select></label></p>
-    <p><label>Categoria<br>
-      <select name="categoria"><option value="DUVIDA">Dúvida</option><option value="PROBLEMA">Problema</option><option value="PAGAMENTO">Pagamento</option><option value="SUGESTAO">Sugestão</option><option value="RECLAMACAO">Reclamação</option><option value="ELOGIO">Elogio</option><option value="FEEDBACK">Feedback sobre o app</option><option value="OUTRO">Outro</option></select></label></p>
-    <p><label>Assunto<br><input type="text" name="assunto" required maxlength="120"></label></p>
-    <p><label>Mensagem<br><textarea name="mensagem" required maxlength="2000" rows="6"></textarea></label></p>
-    <p class="ajuda" id="aviso-dados">Não escreva CPF, senha ou dados de cartão. Usamos o seu nome e e-mail só para responder esta mensagem.</p>
-    <p aria-hidden="true" style="position:absolute;left:-9999px;height:0;overflow:hidden"><label>Não preencha este campo<input type="text" name="website" tabindex="-1" autocomplete="off" value=""></label></p>
-    <p><button type="submit" id="enviar">Enviar</button></p>
-  </form>
-  <p class="ajuda">Prefere e-mail? Escreva para <a href="mailto:contato@vupth.com">contato@vupth.com</a>.</p>
-  <p class="ajuda"><a href="index.html">Voltar à ajuda</a></p>
+<body data-page="contato">
+<header class="barra">
+  <a class="voltar" href="/index.html" aria-label="Voltar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+  <a class="marca" href="/index.html" aria-label="VUPTH, início"><span class="logo-v" aria-hidden="true"></span><span>upth</span></a>
+  <button class="tema" type="button" data-tema-toggle aria-label="Alternar tema">Tema</button>
+</header>
+
+<main class="pagina">
+  <div class="contato">
+    <h1>Fale com a gente</h1>
+    <p class="lede">Conte o que aconteceu. Se estiver lendo um artigo, diga qual — isso ajuda a gente a achar a resposta.</p>
+    <span class="prazo"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-clock"/></svg> Resposta por e-mail</span>
+
+
+    <section class="assistente" id="ajuda-rapida" aria-labelledby="assistente-titulo">
+      <div class="assistente-topo">
+        <span class="assistente-marca" aria-hidden="true"><span class="logo-v"></span></span>
+        <div>
+          <h2 id="assistente-titulo">Ajuda rápida</h2>
+          <p>Respostas curtas do Suporte. Se não resolver, o formulário está logo abaixo.</p>
+        </div>
+      </div>
+      <div class="assistente-topicos" data-assistente-topicos></div>
+      <form class="assistente-busca" data-assistente-form>
+        <label class="sr-only" for="assistente-campo">Descreva a sua dúvida</label>
+        <input id="assistente-campo" data-assistente-campo type="search" placeholder="Ex.: multa, aviso" autocomplete="off">
+        <button type="submit" class="assistente-buscar">Buscar<svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
+      </form>
+      <div class="assistente-resposta" data-assistente-resposta hidden aria-live="polite"></div>
+    </section>
+
+    <div id="aviso" class="aviso" hidden role="status"></div>
+
+    <form id="form" class="form" novalidate>
+      <div class="linha">
+        <div class="campo">
+          <label for="nome">Seu nome</label>
+          <input id="nome" name="nome" type="text" required maxlength="100" placeholder="Como podemos chamar você">
+        </div>
+        <div class="campo">
+          <label for="email">Seu e-mail</label>
+          <input id="email" name="email" type="email" required maxlength="200" placeholder="Onde você recebe a resposta">
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo">
+          <label for="perfil">Qual o seu perfil</label>
+          <select id="perfil" name="perfil">
+            <option value="cliente">Cliente</option>
+            <option value="profissional">Profissional</option>
+            <option value="dono">Dono</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="categoria">Categoria</label>
+          <select id="categoria" name="categoria">
+            <option value="DUVIDA">Dúvida</option>
+            <option value="PROBLEMA">Problema</option>
+            <option value="PAGAMENTO">Pagamento</option>
+            <option value="SUGESTAO">Sugestão</option>
+            <option value="RECLAMACAO">Reclamação</option>
+            <option value="ELOGIO">Elogio</option>
+            <option value="FEEDBACK">Feedback sobre o app</option>
+            <option value="OUTRO">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="assunto">Assunto</label>
+        <input id="assunto" name="assunto" type="text" required maxlength="120" placeholder="Em uma linha">
+      </div>
+      <div class="campo">
+        <label for="mensagem">Mensagem</label>
+        <textarea id="mensagem" name="mensagem" required maxlength="2000" placeholder="O que aconteceu? Se puder, diga a tela e o horário."></textarea>
+        <span class="contador" id="contador">0/2000</span>
+      </div>
+      <p class="isca" aria-hidden="true"><label>Não preencha este campo<input type="text" name="website" tabindex="-1" autocomplete="off" value=""></label></p>
+      <div class="acoes">
+        <button class="botao" type="submit" id="enviar">Enviar mensagem</button>
+      </div>
+    </form>
+
+    <div id="confirmacao" class="confirmacao" hidden>
+      <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>
+      <h2>Mensagem enviada</h2>
+      <p>Obrigado. Respondemos no e-mail que você deixou. Se precisar falar de novo, é só escrever.</p>
+      <button class="botao" type="button" id="outra">Enviar outra mensagem</button>
+    </div>
+
+    <p class="nota" id="aviso-dados"><b>Não escreva CPF, senha ou dados de cartão.</b> Usamos o seu nome e e-mail só para responder esta mensagem.</p>
+
+    <div class="alternativa">
+      <p>Prefere e-mail? Escreva para <a href="mailto:contato@vupth.com">contato@vupth.com</a>.</p>
+      <p class="voltar-ajuda"><a href="/index.html">Voltar à ajuda</a></p>
+    </div>
+  </div>
 </main>
-<footer class="rodape-site" aria-label="Rodapé do site">
-  <div class="rodape-topo">
-    <a href="/index.html" class="marca-link rodape-marca"><span class="logo-v" role="img" aria-label="VUPTH"></span> VUPTH</a>
+<footer class="rodape" aria-label="Rodapé do site">
+  <div class="rodape-in">
+    <div>
+      <a class="marca" href="/index.html" aria-label="VUPTH, início"><span class="logo-v" aria-hidden="true"></span><span>upth</span></a>
+      <p>Ajuda para o app Vupth e o Vupth Parceiros. Conteúdo curto, um artigo por assunto.</p>
+    </div>
     <nav class="rodape-colunas" aria-label="Mapa do site">
-      <div><h2>Cliente</h2><ul><li><a href="/cliente">Ajuda do cliente</a></li><li><a href="/artigos/cliente/entrar-na-fila.html">Entrar na fila</a></li><li><a href="/artigos/cliente/multas.html">Atrasos e multas</a></li><li><a href="/artigos/cliente/esqueci-a-senha.html">Esqueci a senha</a></li></ul></div>
-      <div><h2>Profissional</h2><ul><li><a href="/profissional">Ajuda do profissional</a></li><li><a href="/dono">Ajuda do dono</a></li><li><a href="/artigos/parceiro/atender-a-fila.html">Atender a fila</a></li><li><a href="/artigos/parceiro/chave-pix.html">Chave Pix</a></li></ul></div>
-      <div><h2>Ajuda</h2><ul><li><a href="/index.html">Buscar um assunto</a></li><li><a href="/contato.html">Fale com a gente</a></li><li><a href="mailto:contato@vupth.com">contato@vupth.com</a></li><li><a href="/campanhas.html">Cupons e promoções</a></li></ul></div>
-      <div><h2>VUPTH</h2><ul><li><a href="https://vupth.pages.dev/baixar">App para clientes</a></li><li><a href="https://vupth-partner.pages.dev/baixar">App para profissionais e donos</a></li><li class="rodape-nota">Android; os links funcionam depois que o app for publicado.</li></ul></div>
+      <div>
+        <h2>Cliente</h2>
+        <ul>
+          <li><a href="/cliente/">Ajuda do cliente</a></li>
+          <li><a href="/artigos/cliente/entrar-na-fila.html">Entrar na fila</a></li>
+          <li><a href="/artigos/cliente/multas.html">Atrasos e multas</a></li>
+          <li><a href="/artigos/cliente/esqueci-a-senha.html">Esqueci a senha</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Profissional</h2>
+        <ul>
+          <li><a href="/profissional/">Ajuda do profissional</a></li>
+          <li><a href="/dono/">Ajuda do dono</a></li>
+          <li><a href="/artigos/parceiro/atender-a-fila.html">Atender a fila</a></li>
+          <li><a href="/artigos/parceiro/chave-pix.html">Chave Pix</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Ajuda</h2>
+        <ul>
+          <li><a href="/index.html">Buscar um assunto</a></li>
+          <li><a href="/contato.html">Fale com a gente</a></li>
+          <li><a href="mailto:contato@vupth.com">contato@vupth.com</a></li>
+          <li><a href="/campanhas.html">Cupons e promoções</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>VUPTH</h2>
+        <ul>
+          <li><a href="https://vupth.pages.dev/baixar">App para clientes</a></li>
+          <li><a href="https://vupth-partner.pages.dev/baixar">App para profissionais e donos</a></li>
+          <li class="rodape-nota">Android; os links funcionam depois que o app for publicado.</li>
+        </ul>
+      </div>
     </nav>
   </div>
   <div class="rodape-base"><span>© 2026 VUPTH</span><p class="rodape-legal"><a href="/termos.html">Termos de uso</a> · <a href="/privacidade.html">Política de privacidade</a></p></div>
 </footer>
-<script src="contato.js"></script>
 </body>
 </html>

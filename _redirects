@@ -1,8 +1,6 @@
-# Home por perfil (SUP-12): /cliente, /profissional, /dono e /<perfil>/<categoria>
-# abrem a home; o busca.js lê o caminho. URLs estáveis para os apps linkarem.
-/cliente        /  200
-/cliente/*      /  200
-/profissional   /  200
-/profissional/* /  200
-/dono           /  200
-/dono/*         /  200
+# Home por perfil (SUP-12): /cliente/, /profissional/ e /dono/ têm página própria (site-novo-da-design);
+# /<perfil>/<tipo> (ex.: /cliente/regulamentos) abre a mesma página, e o busca.js lê o tipo no caminho.
+# URLs estáveis para os apps linkarem.
+/cliente/*      /cliente/       200
+/profissional/* /profissional/  200
+/dono/*         /dono/          200

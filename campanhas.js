@@ -1,4 +1,5 @@
 // "Cupons e promoções" (SUP-10): lê GET /campaigns/active (público) e mostra por perfil.
+// Tela do site-novo-da-design (30/11): pílulas por perfil e cartões; sem campanha, o aviso da Design.
 // Campos conforme o Backend (backend.html, Solicitadas 15/10 16h15, 4a94610 + 2dd32f9).
 // Ligada: o Backend já serve /campaigns/active em produção (cards-de-campanhas-ativas).
 (function () {
@@ -39,12 +40,28 @@
     p.appendChild(document.createTextNode(valor));
     return p;
   }
+  function vazio() {
+    var caixa = document.createElement("div");
+    caixa.className = "nota campanha-vazia";
+    var b = document.createElement("b");
+    b.textContent = "Nenhuma campanha ativa para este perfil agora.";
+    var p = document.createElement("p");
+    p.textContent = "Quando houver, o cupom aparece aqui com as regras e a validade.";
+    caixa.appendChild(b);
+    caixa.appendChild(p);
+    lista.appendChild(caixa);
+  }
   function mostra(perfil) {
     lista.textContent = "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-perfil]"), function (b) {
+      if (b.getAttribute("data-perfil") === perfil) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
     var itens = todas.filter(function (c) { return !c.audience || c.audience === AUDIENCIA[perfil]; });
-    if (!itens.length) { lista.textContent = "Nenhuma campanha ativa para este perfil agora."; return; }
+    if (!itens.length) { vazio(); return; }
     itens.forEach(function (c) {
       var card = document.createElement("article");
+      card.className = "campanha";
       var h = document.createElement("h2");
       h.textContent = c.name;
       card.appendChild(h);
@@ -55,7 +72,7 @@
         v.textContent = g;
         card.appendChild(v);
       }
-      var dias = c.weekdays ? c.weekdays.split(",").map(function (d) { return DIAS[d.trim()] || d; }).join(", ") : null;
+      var dias = c.weekdays ? c.weekdays.split(",").map(function (d) { return DIAS[d.trim()] || d.trim(); }).join(", ") : null;
       var vagas = c.remaining_slots != null ? c.remaining_slots + (c.max_redemptions != null ? " de " + c.max_redemptions : "") : null;
       [
         linha("Regras", c.description),
@@ -73,11 +90,12 @@
     b.addEventListener("click", function () { mostra(b.getAttribute("data-perfil")); });
   });
 
+  function avisa(texto) { aviso.textContent = texto; aviso.hidden = false; }
   if (!ATIVO) {
-    aviso.textContent = "Os cupons e promoções ainda não estão disponíveis aqui. Volte em breve.";
+    avisa("Os cupons e promoções ainda não estão disponíveis aqui. Volte em breve.");
     return;
   }
   fetch(ENDPOINT).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
     .then(function (d) { todas = Array.isArray(d) ? d : []; mostra("cliente"); })
-    .catch(function () { aviso.textContent = "Não foi possível carregar os cupons e promoções agora."; });
+    .catch(function () { avisa("Não foi possível carregar os cupons e promoções agora."); });
 })();

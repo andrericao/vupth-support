@@ -9,12 +9,20 @@
 <link rel="icon" href="/marca/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/marca/apple-touch-icon-180.png">
 <script>try{var t=localStorage.getItem("vupth-tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>
-<link rel="stylesheet" href="../../estilo.css?v=20261117">
-<script src="/tema.js"></script>
+<link rel="stylesheet" href="/estilo.css?v=20261130">
+<script src="/base.js?v=20261130" defer></script>
+<script src="/artigo.js?v=20261130" defer></script>
 </head>
-<body>
-<header class="topo-marca"><a href="/index.html" class="marca-link"><span class="logo-v" role="img" aria-label="VUPTH"></span> VUPTH</a></header>
-<main class="artigo">
+<body data-page="artigo">
+<header class="barra">
+  <a class="voltar" href="/dono/" aria-label="Voltar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+  <a class="marca" href="/index.html" aria-label="VUPTH, início"><span class="logo-v" aria-hidden="true"></span><span>upth</span></a>
+  <button class="tema" type="button" data-tema-toggle aria-label="Alternar tema">Tema</button>
+</header>
+
+<div class="artigo-wrap">
+  <aside class="lateral esq" id="assuntos" aria-label="Assuntos"></aside>
+  <main class="artigo" data-publico="parceiro" data-arquivo="artigos/parceiro/excluir-conta-de-dono.html">
 <p class="trilha"><a href="../../index.html">Suporte</a> · Parceiro · Conta</p>
 <h1>Excluir a conta de dono</h1>
 <p class="resumo">Por que o app pede para tratar a loja antes de apagar a sua conta, e o que fazer.</p>
@@ -52,19 +60,54 @@
 </ul>
 <p class="atencao">Excluir a conta é definitivo. Se você só quer uma pausa, use <b>Desativar</b>: dá para voltar depois. Veja <a href="conta.html">Entrar, senha e conta</a>.</p>
 <p class="ajuda">Ainda precisa de ajuda? <a href="../../index.html">Busque outro assunto</a>.</p>
-</main>
-<footer class="rodape-site" aria-label="Rodapé do site">
-  <div class="rodape-topo">
-    <a href="/index.html" class="marca-link rodape-marca"><span class="logo-v" role="img" aria-label="VUPTH"></span> VUPTH</a>
+  </main>
+  <aside class="lateral dir" id="nesta" aria-label="Nesta página"></aside>
+</div>
+<footer class="rodape" aria-label="Rodapé do site">
+  <div class="rodape-in">
+    <div>
+      <a class="marca" href="/index.html" aria-label="VUPTH, início"><span class="logo-v" aria-hidden="true"></span><span>upth</span></a>
+      <p>Ajuda para o app Vupth e o Vupth Parceiros. Conteúdo curto, um artigo por assunto.</p>
+    </div>
     <nav class="rodape-colunas" aria-label="Mapa do site">
-      <div><h2>Cliente</h2><ul><li><a href="/cliente">Ajuda do cliente</a></li><li><a href="/artigos/cliente/entrar-na-fila.html">Entrar na fila</a></li><li><a href="/artigos/cliente/multas.html">Atrasos e multas</a></li><li><a href="/artigos/cliente/esqueci-a-senha.html">Esqueci a senha</a></li></ul></div>
-      <div><h2>Profissional</h2><ul><li><a href="/profissional">Ajuda do profissional</a></li><li><a href="/dono">Ajuda do dono</a></li><li><a href="/artigos/parceiro/atender-a-fila.html">Atender a fila</a></li><li><a href="/artigos/parceiro/chave-pix.html">Chave Pix</a></li></ul></div>
-      <div><h2>Ajuda</h2><ul><li><a href="/index.html">Buscar um assunto</a></li><li><a href="/contato.html">Fale com a gente</a></li><li><a href="mailto:contato@vupth.com">contato@vupth.com</a></li><li><a href="/campanhas.html">Cupons e promoções</a></li></ul></div>
-      <div><h2>VUPTH</h2><ul><li><a href="https://vupth.pages.dev/baixar">App para clientes</a></li><li><a href="https://vupth-partner.pages.dev/baixar">App para profissionais e donos</a></li><li class="rodape-nota">Android; os links funcionam depois que o app for publicado.</li></ul></div>
+      <div>
+        <h2>Cliente</h2>
+        <ul>
+          <li><a href="/cliente/">Ajuda do cliente</a></li>
+          <li><a href="/artigos/cliente/entrar-na-fila.html">Entrar na fila</a></li>
+          <li><a href="/artigos/cliente/multas.html">Atrasos e multas</a></li>
+          <li><a href="/artigos/cliente/esqueci-a-senha.html">Esqueci a senha</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Profissional</h2>
+        <ul>
+          <li><a href="/profissional/">Ajuda do profissional</a></li>
+          <li><a href="/dono/">Ajuda do dono</a></li>
+          <li><a href="/artigos/parceiro/atender-a-fila.html">Atender a fila</a></li>
+          <li><a href="/artigos/parceiro/chave-pix.html">Chave Pix</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Ajuda</h2>
+        <ul>
+          <li><a href="/index.html">Buscar um assunto</a></li>
+          <li><a href="/contato.html">Fale com a gente</a></li>
+          <li><a href="mailto:contato@vupth.com">contato@vupth.com</a></li>
+          <li><a href="/campanhas.html">Cupons e promoções</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>VUPTH</h2>
+        <ul>
+          <li><a href="https://vupth.pages.dev/baixar">App para clientes</a></li>
+          <li><a href="https://vupth-partner.pages.dev/baixar">App para profissionais e donos</a></li>
+          <li class="rodape-nota">Android; os links funcionam depois que o app for publicado.</li>
+        </ul>
+      </div>
     </nav>
   </div>
   <div class="rodape-base"><span>© 2026 VUPTH</span><p class="rodape-legal"><a href="/termos.html">Termos de uso</a> · <a href="/privacidade.html">Política de privacidade</a></p></div>
 </footer>
-<script src="../../artigo.js"></script>
 </body>
 </html>

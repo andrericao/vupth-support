@@ -92,7 +92,7 @@ describe("busca e índice com recursos", () => {
   });
 
   test("chave desligada: fora da lista do perfil", async () => {
-    pagina("index.html", "/profissional/passo-a-passo");
+    pagina("profissional/index.html", "/profissional/passo-a-passo");
     fetchFalso({ "indice-cliente": [], "indice-parceiro": indice("indice-parceiro.json"), "indice-recursos": indice("indice-recursos.json"), "/features/articles": [] });
     roda("busca.js");
     document.dispatchEvent(new Event("DOMContentLoaded"));
