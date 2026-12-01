@@ -26,11 +26,5 @@ jobs:
 
       - run: npm ci
 
-      - name: Links, índices e ids
-        run: python3 tools/conferir.py
-
-      - name: Lint (eslint e html-validate)
-        run: npm run lint
-
-      - name: Testes com cobertura (piso 80%)
-        run: npx jest --ci --coverage
+      - name: Testes (o mesmo script do pre-push)
+        run: sh tools/testes-ci.sh
