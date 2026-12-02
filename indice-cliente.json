@@ -104,6 +104,23 @@
     "publico": "cliente"
   },
   {
+    "arquivo": "artigos/cliente/trocar-de-lugar.html",
+    "titulo": "Trocar de lugar na fila",
+    "resumo": "Peça para trocar de lugar com alguém da fila. Ninguém fica sabendo quem pediu nem quem aceitou.",
+    "palavras": [
+      "trocar de lugar",
+      "troca",
+      "pedido de troca",
+      "preciso de mais tempo",
+      "aceitar",
+      "recusar",
+      "passar a vez",
+      "adiar"
+    ],
+    "categoria": "Entrar na fila",
+    "publico": "cliente"
+  },
+  {
     "arquivo": "artigos/cliente/sair-da-fila.html",
     "titulo": "Sair da fila",
     "resumo": "Dois toques seguidos em Sair da fila, e quando a saída tem multa.",
