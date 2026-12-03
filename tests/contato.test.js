@@ -28,6 +28,17 @@ describe("contato (site-novo-da-design)", () => {
     expect(t).toMatch(/só para responder/);
   });
 
+  test("categoria Privacidade e meus dados, também pelo link (LGPD, aceita pelo Backend)", () => {
+    pagina("contato.html", "/contato.html?categoria=privacidade");
+    fetchFalso({});
+    roda("contato.js");
+    const f = document.getElementById("form");
+    const op = Array.from(f.elements.categoria.options).find((o) => o.value === "PRIVACIDADE");
+    expect(op.textContent).toBe("Privacidade e meus dados");
+    expect(f.elements.categoria.value).toBe("PRIVACIDADE");
+    expect(f.elements.assunto.value).toBe("");
+  });
+
   test("valores desconhecidos na URL são ignorados", () => {
     pagina("contato.html", "/contato.html?perfil=xyz&categoria=nada");
     fetchFalso({});
