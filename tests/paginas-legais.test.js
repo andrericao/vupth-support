@@ -73,11 +73,12 @@ describe("páginas legais", () => {
     expect(pro).toMatch(/Dados da loja/);
   });
 
-  test("privacidade: o site de ajuda diz os prazos da mensagem (12 meses) e do voto (90 dias)", () => {
+  test("privacidade: o site de ajuda diz o prazo da mensagem e do voto (até 7 anos, DEC-272)", () => {
     pagina("privacidade.html", "/privacidade.html");
     const s = document.getElementById("site").textContent;
-    expect(s).toMatch(/12 meses/);
-    expect(s).toMatch(/90 dias/);
+    expect(s).toMatch(/mensagem por até 7 anos/);
+    expect(s).toMatch(/voto por pessoa, também por até 7 anos/);
+    expect(s).not.toMatch(/12 meses|por 90 dias/);
   });
 
   // termos-multa-e-guarda-dos-dados (DEC-211, DEC-212)

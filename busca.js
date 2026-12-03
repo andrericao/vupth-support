@@ -1,5 +1,5 @@
-// Suporte Vupth — busca no navegador sobre os índices dos artigos
-// (site-de-suporte, André 11/10: "como no Google, um HTML simples").
+// Suporte Vupth — início e páginas de perfil (site-novo-da-design, 30/11): perfis, assuntos frequentes,
+// filtros por tipo e a busca no navegador sobre os índices dos artigos (site-de-suporte, André 11/10).
 // Cada equipe mantém o seu índice; a busca junta os dois.
 (function () {
   "use strict";
@@ -9,13 +9,12 @@
   var INDICE_RECURSOS = "/indice-recursos.json";
   var RECURSOS = "https://vupth-backend-ia.onrender.com/features/articles";
 
-  // home-por-perfil + separacao-melhor (SUP-12, SUP-4): primeiro o perfil,
-  // depois a categoria. Cada um tem URL própria (/cliente/passo-a-passo), para
-  // os apps linkarem direto; o _redirects reescreve tudo para esta página.
+  // home-por-perfil (SUP-12): /cliente, /profissional e /dono têm página própria; o tipo vem do
+  // caminho (/cliente/regulamentos, pelo _redirects) ou de ?tipo=, para os apps linkarem direto.
   var PERFIS = [
-    { id: "cliente", nome: "Cliente", resumo: "Entrar na fila, agendar, atrasos e a sua conta." },
-    { id: "profissional", nome: "Profissional", resumo: "Atender a fila, status, encaixes e o seu perfil." },
-    { id: "dono", nome: "Dono", resumo: "A loja, o horário, os profissionais e os relatórios." },
+    { id: "cliente", nome: "Cliente", resumo: "Entrar na fila, agendar, atrasos e a sua conta.", icone: "user" },
+    { id: "profissional", nome: "Profissional", resumo: "Atender a fila, status, encaixes e o seu perfil.", icone: "scissors" },
+    { id: "dono", nome: "Dono", resumo: "A loja, o horário, os profissionais e os relatórios.", icone: "store" },
   ];
   var TIPOS = [
     { id: "passo-a-passo", nome: "Passo a passo" },
@@ -31,19 +30,22 @@
     "Primeiros passos", "Entrar na fila", "Agendar", "Atrasos e multas", "Notificações", "Conta e senha",
     "Problemas comuns", "Fila e status", "Atender", "Encaixes", "Seu perfil", "Relatórios", "Dono da loja", "Conta",
   ];
+  // Assuntos frequentes do início (os do protótipo da Design).
+  var FREQUENTES = [
+    "artigos/cliente/entrar-na-fila.html",
+    "artigos/cliente/multas.html",
+    "artigos/cliente/sair-da-fila.html",
+    "artigos/cliente/acompanhar-a-vez.html",
+    "artigos/parceiro/atender-a-fila.html",
+    "artigos/parceiro/chave-pix.html",
+  ];
 
   var artigos = [];
 
   function normalizar(texto) {
-    return String(texto || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "");
+    return String(texto || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   }
-
-  function categoriaDe(a) {
-    return a.categoria || "Problemas comuns";
-  }
+  function categoriaDe(a) { return a.categoria || "Problemas comuns"; }
 
   // O índice do Partner serve o profissional e o dono; "perfis" no JSON manda.
   function perfisDe(a) {
@@ -51,24 +53,11 @@
     if (a.publico !== "parceiro") return ["cliente"];
     return a.categoria === "Dono da loja" ? ["dono"] : ["profissional"];
   }
-
   function tipoDe(a) {
     if (a.tipo) return a.tipo;
     if (REGULAMENTO_DO_PARCEIRO[a.arquivo]) return "regulamentos";
     return TIPO_DA_CATEGORIA[categoriaDe(a)] || "passo-a-passo";
   }
-
-  // /cliente/regulamentos, ou ?perfil=cliente&tipo=regulamentos (python3 -m http.server).
-  function rota() {
-    var partes = location.pathname.split("/").filter(Boolean);
-    var q = new URLSearchParams(location.search);
-    var perfil = q.get("perfil") || partes[0];
-    var tipo = q.get("tipo") || partes[1];
-    perfil = PERFIS.filter(function (x) { return x.id === perfil; })[0] || null;
-    tipo = perfil && TIPOS.filter(function (x) { return x.id === tipo; })[0] || null;
-    return { perfil: perfil, tipo: tipo };
-  }
-
   function prepara(a) {
     a._perfis = perfisDe(a);
     a._tipo = tipoDe(a);
@@ -77,22 +66,18 @@
     a._resumo = normalizar(a.resumo);
     return a;
   }
+  function perfilDe(id) { return PERFIS.filter(function (p) { return p.id === id; })[0] || null; }
 
-  // Todo termo precisa aparecer em algum lugar; o título pesa mais que as
-  // palavras-chave, que pesam mais que o resumo.
-  function pontua(a, termos) {
-    var total = 0;
-    for (var i = 0; i < termos.length; i++) {
-      var t = termos[i];
-      var p = 0;
-      if (a._titulo.indexOf(t) >= 0) p += 3;
-      if (a._palavras.indexOf(t) >= 0) p += 2;
-      if (a._resumo.indexOf(t) >= 0) p += 1;
-      if (p === 0) return 0;
-      total += p;
-    }
-    return total;
+  // Perfil: o da página (data-perfil) ou o do caminho; tipo: o do caminho ou ?tipo=.
+  function rota() {
+    var partes = location.pathname.split("/").filter(Boolean);
+    var q = new URLSearchParams(location.search);
+    var perfil = perfilDe(document.body.getAttribute("data-perfil") || q.get("perfil") || partes[0]);
+    var t = q.get("tipo") || partes[1];
+    var tipo = perfil && TIPOS.filter(function (x) { return x.id === t; })[0] || null;
+    return { perfil: perfil, tipo: tipo };
   }
+  function href(perfil, tipo) { return "/" + perfil.id + "/" + (tipo ? tipo.id : ""); }
 
   function el(tag, attrs, filhos) {
     var e = document.createElement(tag);
@@ -100,61 +85,33 @@
       if (k === "texto") e.textContent = attrs[k];
       else e.setAttribute(k, attrs[k]);
     }
-    (filhos || []).forEach(function (f) { if (f) e.appendChild(f); });
+    (filhos || []).forEach(function (f) { if (f) e.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
     return e;
   }
-
-  function rotuloDoPublico(a) {
-    var nomes = a._perfis.map(function (id) { return PERFIS.filter(function (x) { return x.id === id; })[0].nome; });
-    return el("span", { class: "publico", texto: nomes.join(" e ") });
+  function ico(nome) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("class", "ico");
+    s.setAttribute("aria-hidden", "true");
+    var u = document.createElementNS(ns, "use");
+    u.setAttribute("href", "#i-" + nome);
+    s.appendChild(u);
+    return s;
   }
 
-  function href(perfil, tipo) {
-    return "/" + perfil.id + "/" + (tipo ? tipo.id : "");
-  }
-
-  function mostraPerfis(caixa) {
-    PERFIS.forEach(function (p) {
-      caixa.appendChild(el("a", { class: "categoria perfil", href: href(p) }, [
-        el("h2", { texto: p.nome }), el("p", { texto: p.resumo }),
-      ]));
-    });
-  }
-
-  function mostraCategorias() {
-    var caixa = document.getElementById("categorias");
-    var r = rota();
-    caixa.textContent = "";
-    if (!r.perfil) { mostraPerfis(caixa); return; }
-
-    // Trilha e as abas do perfil: Todos, Passo a passo, Regulamentos, Ajuda, Promoções.
-    var trilha = document.getElementById("trilha");
-    trilha.textContent = "";
-    trilha.appendChild(el("a", { href: "/", texto: "Suporte" }));
-    trilha.appendChild(document.createTextNode(" · " + r.perfil.nome + (r.tipo ? " · " + r.tipo.nome : "")));
-    trilha.hidden = false;
-    document.getElementById("titulo").textContent = r.perfil.nome + (r.tipo ? ": " + r.tipo.nome.toLowerCase() : "");
-    document.title = (r.tipo ? r.tipo.nome + " · " : "") + r.perfil.nome + " · Suporte Vupth";
-
-    var doPerfil = artigos.filter(function (a) { return a._perfis.indexOf(r.perfil.id) >= 0; });
-    var abas = el("nav", { class: "abas", "aria-label": "Categorias" });
-    [{ id: null, nome: "Todos" }].concat(TIPOS).forEach(function (t) {
-      if (t.id && !doPerfil.some(function (a) { return a._tipo === t.id; })) return;
-      var ativo = (r.tipo ? r.tipo.id : null) === t.id;
-      abas.appendChild(el("a", { href: href(r.perfil, t.id && t), "aria-current": ativo ? "page" : "false", texto: t.nome }));
-    });
-    abas.appendChild(el("a", { href: "/campanhas.html", texto: "Cupons e promoções" }));
-    caixa.parentNode.insertBefore(abas, caixa);
-
-    var mostrar = doPerfil.filter(function (a) { return !r.tipo || a._tipo === r.tipo.id; });
-    CATEGORIAS.forEach(function (nome) {
-      var daCategoria = mostrar.filter(function (a) { return categoriaDe(a) === nome; });
-      if (!daCategoria.length) return;
-      var lista = el("ul", {}, daCategoria.map(function (a) {
-        return el("li", {}, [el("a", { href: "/" + a.arquivo, texto: a.titulo })]);
-      }));
-      caixa.appendChild(el("div", { class: "categoria" }, [el("h2", { texto: nome }), lista]));
-    });
+  // Todo termo precisa aparecer em algum lugar; o título pesa mais que as palavras-chave,
+  // que pesam mais que o resumo.
+  function pontua(a, termos) {
+    var total = 0;
+    for (var i = 0; i < termos.length; i++) {
+      var t = termos[i], p = 0;
+      if (a._titulo.indexOf(t) >= 0) p += 3;
+      if (a._palavras.indexOf(t) >= 0) p += 2;
+      if (a._resumo.indexOf(t) >= 0) p += 1;
+      if (p === 0) return 0;
+      total += p;
+    }
+    return total;
   }
 
   // "Você quis dizer…": vocabulário dos índices + distância de edição (SUP-3).
@@ -171,7 +128,6 @@
     }
     return prev[b.length];
   }
-
   function sugestao(termos) {
     var vocab = {};
     artigos.forEach(function (a) {
@@ -179,8 +135,7 @@
         if (w.length > 2) vocab[w] = true;
       });
     });
-    var palavras = Object.keys(vocab);
-    var mudou = false;
+    var palavras = Object.keys(vocab), mudou = false;
     var novos = termos.map(function (t) {
       if (vocab[t]) return t;
       var limite = t.length > 5 ? 2 : 1, melhor = t, dm = limite + 1;
@@ -194,15 +149,35 @@
     return mudou ? novos.join(" ") : null;
   }
 
+  // Enquanto há busca, some o conteúdo da página (perfis, frequentes, filtros e categorias).
+  function esconde(sim) {
+    ["home-conteudo", "categorias", "filtros"].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) e.hidden = sim;
+    });
+  }
+
+  function itemDoResultado(a) {
+    var nomes = a._perfis.map(function (id) { return perfilDe(id).nome; }).join(" e ");
+    var link = el("a", { href: "/" + a.arquivo, texto: a.titulo });
+    return el("li", {}, [
+      el("span", { class: "ico-box" }, [ico("file")]),
+      el("div", {}, [
+        link,
+        el("span", { class: "selo", texto: nomes }),
+        a.parcial ? el("span", { class: "selo", texto: "Em liberação" }) : null,
+        el("p", { texto: a.resumo }),
+      ]),
+    ]);
+  }
+
   function busca(consulta) {
     var bloco = document.getElementById("resultados-bloco");
     var lista = document.getElementById("resultados");
-    var categorias = document.getElementById("categorias");
     var termos = normalizar(consulta).split(/\s+/).filter(function (t) { return t.length > 1; });
-
     if (!termos.length) {
       bloco.hidden = true;
-      categorias.hidden = false;
+      esconde(false);
       return;
     }
     var r = rota();
@@ -213,33 +188,109 @@
       .sort(function (x, y) { return y.p - x.p; });
 
     lista.textContent = "";
-    document.getElementById("resultados-titulo").textContent =
-      achados.length ? "Resultados para “" + consulta.trim() + "”" : "Nada encontrado";
+    var q = consulta.trim();
+    document.getElementById("resultados-titulo").textContent = achados.length
+      ? achados.length + (achados.length === 1 ? " resultado" : " resultados") + " para “" + q + "”"
+      : "Nada encontrado para “" + q + "”";
+    esconde(true);
+    bloco.hidden = false;
+
     if (!achados.length) {
       var sug = sugestao(termos);
+      var caixa = el("li", { class: "sugestao" });
       if (sug) {
-        var link = el("a", { href: "#", texto: sug });
-        link.addEventListener("click", function (ev) {
-          ev.preventDefault();
+        var b = el("button", { type: "button", class: "botao", texto: "Buscar por “" + sug + "”" });
+        b.addEventListener("click", function () {
           var campo = document.getElementById("busca");
           campo.value = sug;
+          campo.focus();
           busca(sug);
         });
-        lista.appendChild(el("li", { class: "vazio" }, [document.createTextNode("Você quis dizer "), link, document.createTextNode("?")]));
+        caixa.appendChild(el("p", {}, ["Você quis dizer ", el("b", { texto: sug }), "?"]));
+        caixa.appendChild(b);
       } else {
-        lista.appendChild(el("li", { class: "vazio", texto: "Tente outras palavras, como “fila”, “agendar” ou “senha”." }));
+        caixa.appendChild(el("p", { texto: "Não achamos esse assunto. Tente outras palavras, como “fila”, “agendar” ou “senha”." }));
+        caixa.appendChild(el("a", { class: "botao secundario", href: "/contato.html", texto: "Fale com a gente" }));
       }
+      caixa.appendChild(el("p", { class: "sem-resultado", texto: "Se preferir, conte o que aconteceu para a nossa equipe." }));
+      lista.appendChild(caixa);
+      return;
     }
-    achados.forEach(function (x) {
-      lista.appendChild(el("li", {}, [
-        el("a", { href: "/" + x.a.arquivo, texto: x.a.titulo }),
-        rotuloDoPublico(x.a),
-        x.a.parcial ? el("span", { class: "publico", texto: "Em liberação" }) : null,
-        el("p", { texto: x.a.resumo }),
+
+    if (r.perfil) {
+      achados.forEach(function (x) { lista.appendChild(itemDoResultado(x.a)); });
+      return;
+    }
+    [
+      { nome: "Cliente", itens: achados.filter(function (x) { return x.a._perfis.indexOf("cliente") >= 0; }) },
+      { nome: "Profissional e dono", itens: achados.filter(function (x) { return x.a._perfis.indexOf("cliente") < 0; }) },
+    ].forEach(function (g) {
+      if (!g.itens.length) return;
+      lista.appendChild(el("li", { class: "grupo" }, [el("span", { texto: g.nome })]));
+      g.itens.forEach(function (x) { lista.appendChild(itemDoResultado(x.a)); });
+    });
+  }
+
+  function mostraInicio() {
+    var perfis = document.getElementById("perfis-lista");
+    if (perfis) {
+      PERFIS.forEach(function (p) {
+        perfis.appendChild(el("a", { class: "perfil", href: href(p) }, [
+          el("span", { class: "avatar" }, [ico(p.icone)]),
+          el("div", {}, [el("h3", { texto: p.nome }), el("p", { texto: p.resumo })]),
+          el("span", { class: "chev" }, [ico("chevron")]),
+        ]));
+      });
+    }
+    var freq = document.getElementById("frequentes-lista");
+    if (freq) {
+      FREQUENTES.forEach(function (arq) {
+        var a = artigos.filter(function (x) { return x.arquivo === arq; })[0];
+        if (!a) return;
+        freq.appendChild(el("a", { class: "artigo-card", href: "/" + a.arquivo }, [
+          el("span", { class: "ico-box" }, [ico("file")]),
+          el("div", {}, [el("h3", { texto: a.titulo }), el("span", { texto: a.resumo })]),
+        ]));
+      });
+    }
+  }
+
+  function mostraPerfil(r) {
+    var filtros = document.getElementById("filtros");
+    var cats = document.getElementById("categorias");
+    var titulo = document.querySelector(".abertura h1");
+    if (titulo) titulo.textContent = r.perfil.nome + (r.tipo ? ": " + r.tipo.nome.toLowerCase() : "");
+    document.title = (r.tipo ? r.tipo.nome + " · " : "") + r.perfil.nome + " · Suporte Vupth";
+
+    var doPerfil = artigos.filter(function (a) { return a._perfis.indexOf(r.perfil.id) >= 0; });
+    if (filtros) {
+      filtros.textContent = "";
+      [{ id: null, nome: "Todos" }].concat(TIPOS).forEach(function (t) {
+        if (t.id && !doPerfil.some(function (a) { return a._tipo === t.id; })) return;
+        var ativo = (r.tipo ? r.tipo.id : null) === t.id;
+        var a = el("a", { class: "pilula", href: href(r.perfil, t.id && t), texto: t.nome });
+        if (ativo) a.setAttribute("aria-current", "page");
+        filtros.appendChild(a);
+      });
+      filtros.appendChild(el("a", { class: "pilula", href: "/campanhas.html", texto: "Cupons e promoções" }));
+    }
+
+    if (!cats) return;
+    cats.textContent = "";
+    var mostrar = doPerfil.filter(function (a) { return !r.tipo || a._tipo === r.tipo.id; });
+    var algum = false;
+    CATEGORIAS.forEach(function (nome) {
+      var daCategoria = mostrar.filter(function (a) { return categoriaDe(a) === nome; });
+      if (!daCategoria.length) return;
+      algum = true;
+      cats.appendChild(el("div", { class: "categoria" }, [
+        el("h3", { texto: nome }),
+        el("ul", {}, daCategoria.map(function (a) {
+          return el("li", {}, [el("a", { href: "/" + a.arquivo }, [el("span", { texto: a.titulo }), ico("chevron")])]);
+        })),
       ]));
     });
-    bloco.hidden = false;
-    categorias.hidden = true;
+    if (!algum) cats.appendChild(el("p", { class: "vazio", texto: "Nada aqui neste filtro." }));
   }
 
   function carrega() {
@@ -257,13 +308,17 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function inicia() {
     var campo = document.getElementById("busca");
     carrega().then(function () {
-      mostraCategorias();
+      var r = rota();
+      if (r.perfil) mostraPerfil(r);
+      else mostraInicio();
       var q = new URLSearchParams(location.search).get("q");
       if (q) { campo.value = q; busca(q); }
     });
     campo.addEventListener("input", function () { busca(campo.value); });
-  });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inicia);
+  else inicia();
 })();

@@ -1,38 +1,62 @@
-const fs = require("fs");
-const path = require("path");
+const { pagina, roda, fetchFalso, espera } = require("./ajuda");
 
-const raiz = path.join(__dirname, "..");
-const espera = () => new Promise((r) => setTimeout(r, 0));
-
-function carrega(resposta) {
-  document.documentElement.innerHTML = fs.readFileSync(path.join(raiz, "campanhas.html"), "utf8").replace(/<script[^>]*><\/script>/g, "");
-  global.fetch = jest.fn(() => resposta);
-  new Function(fs.readFileSync(path.join(raiz, "campanhas.js"), "utf8"))();
+async function abre(mapa) {
+  pagina("campanhas.html", "/campanhas.html");
+  fetchFalso(mapa);
+  roda("campanhas.js");
+  await espera();
 }
+const lista = () => document.getElementById("lista");
+const CAMPANHAS = [
+  { name: "Teste de 10 Reais", description: "Dez reais", type: "DISCOUNT", audience: "CLIENT", value_amount: 10, weekdays: "THURSDAY", code: "TESTE10", max_redemptions: 5, remaining_slots: 4, ends_at: "2026-10-29T02:59:59Z", new_clients_only: true },
+  { name: "Só dono", type: "FEE_WAIVER", audience: "OWNER" },
+  { name: "Indique", type: "REFERRAL_BONUS", audience: "PROFESSIONAL", value_percent: 5, remaining_slots: 3, weekdays: "MONDAY, XDAY" },
+  { name: "Para todos", type: "OUTRO", value_amount: 1234.5 },
+  { name: "Sem valor", type: "OUTRO", audience: "CLIENT", ends_at: "não é data" },
+];
 
-describe("cards das campanhas ativas", () => {
-  test("lê a rota pública e mostra o card do perfil", async () => {
-    carrega(Promise.resolve({ ok: true, json: () => Promise.resolve([
-      { name: "Teste de 10 Reais", description: "Dez reais", type: "DISCOUNT", audience: "CLIENT", value_amount: 10, weekdays: "THURSDAY", code: "TESTE10", max_redemptions: 5, remaining_slots: 4, ends_at: "2026-10-29T02:59:59Z" },
-      { name: "Só dono", type: "FEE_WAIVER", audience: "OWNER" },
-    ]) }));
-    await espera();
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining("/campaigns/active"));
-    const lista = document.getElementById("lista");
-    expect(lista.querySelectorAll("article")).toHaveLength(1);
-    expect(lista.textContent).toContain("Desconto de R$ 10,00 no corte");
-    expect(lista.textContent).toContain("quinta");
-    expect(lista.textContent).toContain("4 de 5");
-    expect(lista.textContent).toContain("TESTE10");
+describe("cupons e promoções (site-novo-da-design)", () => {
+  test("lê a rota pública e mostra os cartões do cliente", async () => {
+    await abre({ "/campaigns/active": CAMPANHAS });
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/campaigns/active"));
+    const cards = lista().querySelectorAll("article.campanha");
+    expect(cards).toHaveLength(3);
+    const t = lista().textContent;
+    expect(t).toContain("Desconto de R$ 10,00 no corte");
+    expect(t).toContain("quinta");
+    expect(t).toContain("4 de 5");
+    expect(t).toContain("TESTE10");
+    expect(t).toContain("Só para quem nunca cortou pelo app");
+    expect(t).toContain("R$ 1.234,50");
+    expect(document.querySelector('[data-perfil="cliente"]').getAttribute("aria-current")).toBe("page");
+  });
+
+  test("as pílulas trocam o perfil e marcam a escolhida", async () => {
+    await abre({ "/campaigns/active": CAMPANHAS });
     document.querySelector('[data-perfil="dono"]').click();
-    expect(lista.textContent).toContain("Sem a taxa do app");
+    expect(lista().textContent).toContain("Sem a taxa do app");
+    expect(document.querySelector('[data-perfil="dono"]').getAttribute("aria-current")).toBe("page");
+    expect(document.querySelector('[data-perfil="cliente"]').hasAttribute("aria-current")).toBe(false);
     document.querySelector('[data-perfil="profissional"]').click();
-    expect(lista.textContent).toContain("Nenhuma campanha ativa");
+    expect(lista().textContent).toContain("5% por cliente indicado");
+    expect(lista().textContent).toContain("segunda, XDAY");
+    expect(lista().textContent).toContain("Vagas restantes: 3");
+  });
+
+  test("sem campanha do perfil: o aviso da Design", async () => {
+    await abre({ "/campaigns/active": [] });
+    expect(lista().querySelector(".campanha-vazia b").textContent).toBe("Nenhuma campanha ativa para este perfil agora.");
+    expect(document.getElementById("aviso").hidden).toBe(true);
+  });
+
+  test("resposta que não é lista vira vazio", async () => {
+    await abre({ "/campaigns/active": { nada: 1 } });
+    expect(lista().querySelector(".campanha-vazia")).not.toBeNull();
   });
 
   test("falha da rede mostra aviso em português", async () => {
-    carrega(Promise.resolve({ ok: false }));
-    await espera();
+    await abre({ "/campaigns/active": { status: 500 } });
+    expect(document.getElementById("aviso").hidden).toBe(false);
     expect(document.getElementById("aviso").textContent).toContain("Não foi possível carregar");
   });
 });

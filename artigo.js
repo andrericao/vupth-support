@@ -1,10 +1,10 @@
-// Artigos: índice lateral recolhível (SUP-2) e caixa "Antes disso" (SUP-4).
-
-// Ícone do botão das laterais: o mesmo do vupth-docs (quadro com divisória), espelhado na direita por CSS.
-var ICONE_LADO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>';
-
+// Artigos (site-novo-da-design, 30/11): assuntos à esquerda, "Nesta página" à direita (só os h2),
+// caixa "Antes disso" (SUP-4), sumário no celular, Anterior/Próximo e "Este artigo ajudou?",
+// com o voto no Backend (BAK voto-do-artigo).
 (function () {
   "use strict";
+
+  var VOTO = "https://vupth-backend-ia.onrender.com/support/articles/";
 
   // Artigo -> artigos de que ele depende (no mesmo público). Nome do arquivo sem .html.
   var ANTES = {
@@ -35,269 +35,166 @@ var ICONE_LADO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" st
     },
   };
 
-  var m = location.pathname.match(/\/artigos\/(cliente|parceiro)\/([^/]+?)(?:\.html)?$/);
-  var principal = document.querySelector("main.artigo");
+  var principal = document.querySelector("main.artigo[data-arquivo]");
   if (!principal) return;
+  var publico = principal.getAttribute("data-publico") === "parceiro" ? "parceiro" : "cliente";
+  var arquivo = principal.getAttribute("data-arquivo");
+  var nome = arquivo.split("/").pop().replace(/\.html$/, "");
 
-  function slug(t) { return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40); }
+  function el(tag, attrs, filhos) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === "texto") e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    (filhos || []).forEach(function (f) { if (f) e.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function ico(nomeIco) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("class", "ico ico-sm");
+    s.setAttribute("aria-hidden", "true");
+    var u = document.createElementNS(ns, "use");
+    u.setAttribute("href", "#i-" + nomeIco);
+    s.appendChild(u);
+    return s;
+  }
+  function slug(t) {
+    return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  }
 
-  // "Antes disso"
-  if (m && ANTES[m[1]] && ANTES[m[1]][m[2]]) {
-    var caixa = document.createElement("div");
-    caixa.className = "antes";
-    var t = document.createElement("b");
-    t.textContent = "Antes disso: ";
-    caixa.appendChild(t);
-    ANTES[m[1]][m[2]].forEach(function (nome, i) {
-      if (i) caixa.appendChild(document.createTextNode(" · "));
-      var a = document.createElement("a");
-      a.href = nome + ".html";
-      a.textContent = nome.replace(/-/g, " ");
+  var resumo = principal.querySelector(".resumo") || principal.querySelector("h1");
+  var fim = principal.querySelector(".ajuda");
+  function antesDoFim(e) {
+    if (fim) fim.insertAdjacentElement("beforebegin", e);
+    else principal.appendChild(e);
+  }
+
+  // "Antes disso": o título real entra quando o índice carregar.
+  var antes = (ANTES[publico] || {})[nome] || [];
+  var linksAntes = {};
+  var ancora = resumo;
+  if (antes.length) {
+    var caixa = el("div", { class: "antes" }, [el("b", { texto: "Antes disso:" })]);
+    antes.forEach(function (n) {
+      var a = el("a", { href: "/artigos/" + publico + "/" + n + ".html", texto: n.replace(/-/g, " ") });
+      linksAntes["artigos/" + publico + "/" + n + ".html"] = a;
       caixa.appendChild(a);
-      // troca pelo título real quando o índice carregar
-      fetch("../../indice-" + m[1] + ".json").then(function (r) { return r.json(); }).then(function (lista) {
-        lista.forEach(function (x) { if (x.arquivo.indexOf("/" + nome + ".html") > 0) a.textContent = x.titulo; });
-      }).catch(function () {});
     });
-    var resumo = principal.querySelector(".resumo") || principal.querySelector("h1");
     resumo.insertAdjacentElement("afterend", caixa);
+    ancora = caixa;
   }
 
-  // Navegação como a documentação do Expo (indice-como-expo): árvore de assuntos
-  // à esquerda, cartões Anterior/Próximo e rodapé "Este artigo ajudou?".
-  if (m) {
-    var publico = m[1], atualNome = m[2];
-    var VOTO = "https://vupth-backend-ia.onrender.com/support/articles/";
-    fetch("/indice-" + publico + ".json").then(function (r) { return r.json(); }).then(function (lista) {
-      var grupos = [], porNome = {};
-      lista.forEach(function (x) {
-        var cat = x.categoria || "Outros";
-        if (!porNome[cat]) { porNome[cat] = { nome: cat, itens: [] }; grupos.push(porNome[cat]); }
-        porNome[cat].itens.push(x);
-      });
-      var ordem = [];
-      grupos.forEach(function (g) { g.itens.forEach(function (x) { ordem.push({ x: x, cat: g.nome }); }); });
-      var pos = -1;
-      ordem.forEach(function (o, i) { if (o.x.arquivo.indexOf("/" + atualNome + ".html") > 0) pos = i; });
-
-      var lado = document.createElement("nav");
-      lado.className = "arvore fechado";
-      lado.setAttribute("aria-label", "Assuntos");
-      var corpo = document.createElement("div");
-      corpo.className = "arvore-corpo";
-      var atalhos = document.createElement("p");
-      atalhos.className = "atalhos";
-      [["Início", "/"], ["Buscar", "/#busca"], ["Cupons e promoções", "/campanhas.html"]].forEach(function (p, i) {
-        if (i) atalhos.appendChild(document.createTextNode(" · "));
-        var a = document.createElement("a"); a.href = p[1]; a.textContent = p[0]; atalhos.appendChild(a);
-      });
-      corpo.appendChild(atalhos);
-      var chipsEsq = [];
-      grupos.forEach(function (g) {
-        var det = document.createElement("details");
-        var sum = document.createElement("summary");
-        sum.textContent = g.nome;
-        det.appendChild(sum);
-        var ul = document.createElement("ul");
-        g.itens.forEach(function (x) {
-          var li = document.createElement("li");
-          var a = document.createElement("a");
-          a.href = "/" + x.arquivo;
-          a.textContent = x.titulo;
-          if (x.arquivo.indexOf("/" + atualNome + ".html") > 0) { li.className = "aqui"; a.setAttribute("aria-current", "page"); det.open = true; }
-          li.appendChild(a);
-          ul.appendChild(li);
-        });
-        det.appendChild(ul);
-        corpo.appendChild(det);
-        chipsEsq.push({ texto: iniciais(g.nome), titulo: g.nome, aoClicar: function () { det.open = true; } });
-      });
-      lado.appendChild(corpo);
-      document.body.appendChild(lado);
-      lateral(lado, "Assuntos", "esq", 1280, chipsEsq);
-
-      // Anterior / Próximo
-      var cartoes = document.createElement("div");
-      cartoes.className = "cartoes";
-      function cartao(o, rotulo) {
-        var a = document.createElement("a");
-        a.className = "cartao " + (rotulo === "Anterior" ? "ant" : "prox");
-        a.href = "/" + o.x.arquivo;
-        var r = document.createElement("small"); r.textContent = rotulo;
-        var t = document.createElement("b"); t.textContent = o.x.titulo;
-        var c = document.createElement("span"); c.textContent = o.cat;
-        a.appendChild(r); a.appendChild(t); a.appendChild(c);
-        cartoes.appendChild(a);
-      }
-      if (pos > 0) cartao(ordem[pos - 1], "Anterior");
-      if (pos >= 0 && pos < ordem.length - 1) cartao(ordem[pos + 1], "Próximo");
-
-      // Rodapé: utilidade do artigo, sugestão e data
-      var rod = document.createElement("div");
-      rod.className = "util";
-      var chave = "ajudou:" + publico + "/" + atualNome, resp = null;
-      try { resp = localStorage.getItem(chave); } catch { /* sem armazenamento ou rede: segue sem */ }
-      var perg = document.createElement("p");
-      perg.textContent = "Este artigo ajudou? ";
-      function agradece() { perg.textContent = "Obrigado pelo retorno."; }
-      ["👍", "👎"].forEach(function (em, i) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = em;
-        b.setAttribute("aria-label", i ? "Não ajudou" : "Ajudou");
-        b.addEventListener("click", function () {
-          try { localStorage.setItem(chave, i ? "nao" : "sim"); } catch { /* sem armazenamento ou rede: segue sem */ }
-          // Voto no Backend (BAK voto-do-artigo); se falhar, o voto local basta.
-          try {
-            fetch(VOTO + encodeURIComponent((publico + "-" + atualNome).slice(0, 80)) + "/vote", {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ vote: i ? "DOWN" : "UP" })
-            }).catch(function () {});
-          } catch { /* sem armazenamento ou rede: segue sem */ }
-          agradece();
-        });
-        perg.appendChild(b);
-      });
-      rod.appendChild(perg);
-      if (resp) agradece();
-      var sug = document.createElement("p");
-      var sa = document.createElement("a"); sa.href = "/contato.html"; sa.textContent = "Mande sua sugestão";
-      sug.appendChild(sa);
-      rod.appendChild(sug);
-      var dt = new Date(document.lastModified);
-      if (!isNaN(dt) && dt.getFullYear() > 2000) {
-        var d = document.createElement("p"); d.className = "data";
-        d.textContent = "Atualizado em " + dt.toLocaleDateString("pt-BR");
-        rod.appendChild(d);
-      }
-      var fim = principal.querySelector(".ajuda");
-      if (fim) { fim.insertAdjacentElement("beforebegin", cartoes); fim.insertAdjacentElement("beforebegin", rod); }
-      else { principal.appendChild(cartoes); principal.appendChild(rod); }
-    }).catch(function () {});
-  }
-
-  // Índice lateral: títulos (h2) e passos (ol > li)
-  var itens = [];
-  var usados = {};
-  function marca(el, rotulo, nivel) {
-    var id = el.id || slug(rotulo) || "item";
+  // "Nesta página": só os h2 (o índice de passos ficava truncado).
+  var itens = [], usados = {};
+  Array.prototype.forEach.call(principal.querySelectorAll("h2"), function (h) {
+    var txt = h.textContent.replace(/\s+/g, " ").trim();
+    if (!txt) return;
+    var id = h.id || slug(txt) || "secao";
     while (usados[id]) id += "-x";
     usados[id] = true;
-    el.id = id;
-    itens.push({ el: el, id: id, rotulo: rotulo, nivel: nivel });
-  }
-  Array.prototype.forEach.call(principal.querySelectorAll("h2, ol > li"), function (el) {
-    var txt = el.textContent.replace(/\s+/g, " ").trim();
-    if (!txt) return;
-    if (el.tagName === "H2") marca(el, txt, 0);
-    else marca(el, txt.length > 48 ? txt.slice(0, 47) + "…" : txt, 1);
+    h.id = id;
+    itens.push({ el: h, id: id, texto: txt });
   });
-  if (itens.length < 3) return;
+  var nesta = document.getElementById("nesta");
+  var linksNesta = {};
+  if (itens.length) {
+    var lista = function () {
+      return el("ul", {}, itens.map(function (i) { return el("li", {}, [el("a", { href: "#" + i.id, texto: i.texto })]); }));
+    };
+    if (nesta) {
+      nesta.appendChild(el("h2", { texto: "Nesta página" }));
+      var ul = lista();
+      Array.prototype.forEach.call(ul.querySelectorAll("a"), function (a) { linksNesta[a.getAttribute("href").slice(1)] = a; });
+      nesta.appendChild(ul);
+    }
+    var det = el("details", { class: "sumario-mobile" }, [el("summary", { texto: "Nesta página" }), lista()]);
+    ancora.insertAdjacentElement("afterend", det);
 
-  var nav = document.createElement("nav");
-  nav.className = "indice";
-  nav.setAttribute("aria-label", "Nesta página");
-  var ul = document.createElement("ul");
-  var links = {};
-  itens.forEach(function (i) {
-    var li = document.createElement("li");
-    if (i.nivel) li.className = "sub";
-    var a = document.createElement("a");
-    a.href = "#" + i.id;
-    a.textContent = i.rotulo;
-    li.appendChild(a);
-    ul.appendChild(li);
-    links[i.id] = li;
-  });
-  nav.appendChild(ul);
-  document.body.appendChild(nav);
-
-  var chipsDir = [];
-  itens.forEach(function (i) { if (!i.nivel) chipsDir.push({ texto: String(chipsDir.length + 1), titulo: i.rotulo, href: "#" + i.id }); });
-  lateral(nav, "Nesta página", "dir", 1100, chipsDir);
-
-  if ("IntersectionObserver" in window) {
-    var visiveis = {};
-    var obs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { visiveis[e.target.id] = e.isIntersecting; });
-      var atual = null;
-      itens.forEach(function (i) { if (!atual && visiveis[i.id]) atual = i.id; });
-      if (!atual) return;
-      Object.keys(links).forEach(function (k) { links[k].classList.toggle("atual", k === atual); });
-    }, { rootMargin: "0px 0px -60% 0px" });
-    itens.forEach(function (i) { obs.observe(i.el); });
+    if ("IntersectionObserver" in window) {
+      var obs = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          Object.keys(linksNesta).forEach(function (k) { linksNesta[k].classList.toggle("aqui", k === e.target.id); });
+        });
+      }, { rootMargin: "0px 0px -70% 0px" });
+      itens.forEach(function (i) { obs.observe(i.el); });
+    }
   }
+
+  // "Este artigo ajudou?": o voto fica no aparelho e vai ao Backend; se a rede falhar, o voto local basta.
+  var util = el("div", { class: "util" });
+  var chave = "ajudou:" + publico + "/" + nome, votou = null;
+  try { votou = localStorage.getItem(chave); } catch { /* sem armazenamento: segue sem */ }
+  var pergunta = el("p", { texto: votou ? "Obrigado pelo retorno." : "Este artigo ajudou?" });
+  util.appendChild(pergunta);
+  if (!votou) {
+    var votos = el("span", { class: "votos" });
+    [["thumb-up", "Sim", "sim", "UP", "Ajudou"], ["thumb-down", "Não", "nao", "DOWN", "Não ajudou"]].forEach(function (v) {
+      var b = el("button", { type: "button", class: "voto", "aria-label": v[4] }, [ico(v[0]), v[1]]);
+      b.addEventListener("click", function () {
+        try { localStorage.setItem(chave, v[2]); } catch { /* sem armazenamento: segue sem */ }
+        try {
+          fetch(VOTO + encodeURIComponent((publico + "-" + nome).slice(0, 80)) + "/vote", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ vote: v[3] }),
+          }).catch(function () {});
+        } catch { /* sem rede: o voto local basta */ }
+        pergunta.textContent = "Obrigado pelo retorno.";
+        votos.remove();
+      });
+      votos.appendChild(b);
+    });
+    util.appendChild(votos);
+  }
+  util.appendChild(el("a", { href: "/contato.html", texto: "Mande sua sugestão" }));
+  var dt = new Date(document.lastModified);
+  if (!isNaN(dt) && dt.getFullYear() > 2000) {
+    util.appendChild(el("span", { class: "data", texto: "Atualizado em " + dt.toLocaleDateString("pt-BR") }));
+  }
+  antesDoFim(util);
+
+  // Assuntos (à esquerda) e Anterior/Próximo: precisam do índice do público.
+  fetch("/indice-" + publico + ".json").then(function (r) { return r.json(); }).then(function (lista) {
+    var grupos = [], porNome = {}, ordem = [];
+    lista.forEach(function (x) {
+      var cat = x.categoria || "Outros";
+      if (!porNome[cat]) { porNome[cat] = { nome: cat, itens: [] }; grupos.push(porNome[cat]); }
+      porNome[cat].itens.push(x);
+      if (linksAntes[x.arquivo]) linksAntes[x.arquivo].textContent = x.titulo;
+    });
+    grupos.forEach(function (g) { g.itens.forEach(function (x) { ordem.push({ x: x, cat: g.nome }); }); });
+
+    var esq = document.getElementById("assuntos");
+    if (esq) {
+      esq.appendChild(el("h2", { texto: "Assuntos" }));
+      grupos.forEach(function (g) {
+        var aqui = g.itens.some(function (x) { return x.arquivo === arquivo; });
+        var d = el("details", {}, [
+          el("summary", {}, [g.nome, ico("chevron")]),
+          el("ul", {}, g.itens.map(function (x) {
+            var a = el("a", { href: "/" + x.arquivo, texto: x.titulo });
+            if (x.arquivo === arquivo) { a.className = "aqui"; a.setAttribute("aria-current", "page"); }
+            return el("li", {}, [a]);
+          })),
+        ]);
+        d.open = aqui;
+        esq.appendChild(d);
+      });
+    }
+
+    var pos = -1;
+    ordem.forEach(function (o, i) { if (o.x.arquivo === arquivo) pos = i; });
+    if (pos < 0) return;
+    var cartoes = el("div", { class: "cartoes" });
+    function cartao(o, rotulo) {
+      cartoes.appendChild(el("a", { class: "cartao " + (rotulo === "Anterior" ? "ant" : "prox"), href: "/" + o.x.arquivo }, [
+        el("small", { texto: rotulo }), el("b", { texto: o.x.titulo }), el("span", { texto: o.cat }),
+      ]));
+    }
+    if (pos > 0) cartao(ordem[pos - 1], "Anterior");
+    if (pos < ordem.length - 1) cartao(ordem[pos + 1], "Próximo");
+    util.insertAdjacentElement("beforebegin", cartoes);
+  }).catch(function () {});
 })();
-
-// Iniciais de um assunto para o ícone da faixa recolhida (duas letras, como no vupth-docs).
-function iniciais(nome) {
-  var ps = nome.split(/[^A-Za-zÀ-ÿ]+/).filter(Boolean);
-  return (ps.length > 1 ? ps[0][0] + ps[1][0] : nome.slice(0, 2)).toUpperCase();
-}
-
-// Lateral estilo Render (laterais-estilo-render): expandida, o conteúdo e o controle "Recolher" no pé;
-// recolhida (tela larga), uma coluna de ícones com tooltip e o mesmo controle no mesmo lugar.
-// Em tela estreita é gaveta: fechada some e deixa só o botão flutuante; abre por ele, fecha por
-// "Fechar", Esc ou ao tocar num link. O estado guardado só vale em tela larga.
-function lateral(painel, rotulo, lado, largura, chips) {
-  "use strict";
-  var chave = "vupth-suporte-lado-" + lado, guardado = null;
-  try { guardado = localStorage.getItem(chave); } catch { /* sem armazenamento ou rede: segue sem */ }
-  function larga() { return window.innerWidth >= largura; }
-  var esq = lado === "esq";
-
-  var trilho = document.createElement("div");
-  trilho.className = "trilho";
-  chips.forEach(function (c) {
-    var el = document.createElement(c.href ? "a" : "button");
-    if (c.href) el.href = c.href; else el.type = "button";
-    el.className = "chip";
-    el.textContent = c.texto;
-    el.title = c.titulo;
-    el.setAttribute("aria-label", c.titulo);
-    if (c.aoClicar) el.addEventListener("click", function () { aplica(true, true); c.aoClicar(); });
-    trilho.appendChild(el);
-  });
-  painel.appendChild(trilho);
-
-  var ctl = document.createElement("button");
-  ctl.type = "button";
-  ctl.className = "lado-ctl";
-  var ico = document.createElement("span");
-  ico.className = "ico";
-  var rot = document.createElement("span");
-  rot.className = "rot";
-  ico.innerHTML = ICONE_LADO;
-  ctl.appendChild(ico);
-  ctl.appendChild(rot);
-  var rodape = document.createElement("div");
-  rodape.className = "lado-rodape " + lado;
-  rodape.appendChild(ctl);
-  painel.appendChild(rodape);
-
-  var abrir = document.createElement("button");
-  abrir.type = "button";
-  abrir.className = "lado-abrir " + lado;
-  abrir.textContent = (esq ? "» " : "« ") + rotulo;
-  document.body.appendChild(abrir);
-
-  function aplica(sim, grava) {
-    painel.classList.toggle("fechado", !sim);
-    abrir.hidden = sim;
-    rot.textContent = !sim ? "Expandir" : larga() ? "Recolher" : "Fechar";
-    ctl.setAttribute("aria-expanded", sim ? "true" : "false");
-    ctl.setAttribute("aria-label", (sim ? "Recolher " : "Expandir ") + rotulo);
-    ctl.title = (sim ? "Recolher " : "Expandir ") + rotulo;
-    if (grava && larga()) { try { localStorage.setItem(chave, sim ? "0" : "1"); } catch { /* sem armazenamento ou rede: segue sem */ } }
-  }
-  aplica(larga() && guardado !== "1", false);
-  ctl.addEventListener("click", function () { aplica(painel.classList.contains("fechado"), true); });
-  abrir.addEventListener("click", function () { aplica(true, false); ctl.focus(); });
-  painel.addEventListener("click", function (e) {
-    if (!larga() && e.target.closest("a")) aplica(false, false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !larga() && !painel.classList.contains("fechado")) { aplica(false, false); abrir.focus(); }
-  });
-  return aplica;
-}

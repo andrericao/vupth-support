@@ -4,7 +4,7 @@
   "description": "Site de suporte do Vupth (estático)",
   "scripts": {
     "conferir": "python3 tools/conferir.py",
-    "lint": "eslint . --max-warnings 0 && html-validate \"*.html\" \"artigos/**/*.html\"",
+    "lint": "eslint . --max-warnings 0 && html-validate \"*.html\" \"artigos/**/*.html\" \"cliente/*.html\" \"profissional/*.html\" \"dono/*.html\"",
     "test": "jest",
     "test:coverage": "jest --coverage",
     "prepare": "git config core.hooksPath .githooks || true"

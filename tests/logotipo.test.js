@@ -8,10 +8,18 @@ const paginas = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e
   return e.isDirectory() ? paginas(p) : p.endsWith(".html") ? [p] : [];
 });
 
-describe("logotipo VUPTH em todas as abas (logotipo-nas-abas)", () => {
-  test.each(paginas(raiz).map((p) => [path.relative(raiz, p), p]))("%s tem o logotipo", (_, p) => {
+describe("logotipo VUPTH em todas as abas (logotipo-nas-abas, site-novo-da-design)", () => {
+  test.each(paginas(raiz).map((p) => [path.relative(raiz, p), p]))("%s tem o logotipo no topo e no rodapé", (_, p) => {
     const html = fs.readFileSync(p, "utf8");
-    expect(/class="marca"><img src="\/marca\/v\.svg"|class="topo-marca"><a href="\/index\.html" class="marca-link"><span class="logo-v"/.test(html)).toBe(true);
+    const marca = '<a class="marca" href="/index.html" aria-label="VUPTH, início"><span class="logo-v" aria-hidden="true"></span><span>upth</span></a>';
+    expect(html.split(marca).length - 1).toBe(2);
+  });
+
+  test("o V é a máscara do marca/v.svg, na cor do texto", () => {
+    const css = fs.readFileSync(path.join(raiz, "estilo.css"), "utf8");
+    const regra = css.match(/\n\.logo-v \{([^}]*)\}/)[1];
+    expect(regra).toMatch(/mask: url\(\/marca\/v\.svg\)/);
+    expect(regra).toMatch(/background: currentColor/);
   });
 
   test("o logotipo é o da Design (byte a byte)", () => {

@@ -1,6 +1,13 @@
 #!/bin/sh
-# Pre-push do Suporte: links e índices, lint (JS e HTML) e testes com cobertura (piso 80%).
+# Pre-push do Suporte: trava a main e roda tools/testes-ci.sh, o mesmo do GitHub.
+# DEC-284: o git passa uma linha por ref na entrada padrão (ref local, sha, ref de destino, sha).
+while read -r _ _ destino _; do
+  if [ "$destino" = "refs/heads/main" ]; then
+    echo "pre-push: a main só recebe por PR do André" >&2
+    exit 1
+  fi
+done
 cd "$(git rev-parse --show-toplevel)" || exit 1
 command -v npm >/dev/null 2>&1 || { export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" >/dev/null 2>&1; }
 command -v npm >/dev/null 2>&1 || { echo "pre-push: npm não encontrado."; exit 1; }
-python3 tools/conferir.py && npm run lint --silent && npx jest --coverage --silent || { echo "pre-push: corrija os erros acima antes do push."; exit 1; }
+sh tools/testes-ci.sh || { echo "pre-push: corrija os erros acima antes do push."; exit 1; }

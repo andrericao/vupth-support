@@ -1,8 +1,10 @@
 name: CI
 
+# DEC-276: CI completo no PR para a dev. No push da dev (merge por squash) não roda de novo:
+# o deploy da prévia é a integração do Cloudflare. Na main (merge do André) roda como rede de segurança.
 on:
   push:
-    branches: [dev, main]
+    branches: [main]
     paths-ignore:
       - "**.md"
   pull_request:
@@ -26,11 +28,5 @@ jobs:
 
       - run: npm ci
 
-      - name: Links, índices e ids
-        run: python3 tools/conferir.py
-
-      - name: Lint (eslint e html-validate)
-        run: npm run lint
-
-      - name: Testes com cobertura (piso 80%)
-        run: npx jest --ci --coverage
+      - name: Testes (o mesmo script do pre-push)
+        run: sh tools/testes-ci.sh
