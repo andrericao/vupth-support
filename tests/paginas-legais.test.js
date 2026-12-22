@@ -128,6 +128,33 @@ describe("páginas legais", () => {
   });
 });
 
+// rascunho-dos-termos (DEC-351, DEC-352): responsável pessoa física, Asaas e a taxa do profissional.
+describe("rascunho dos termos com o pagamento pelo app", () => {
+  test("privacidade: o responsável é a pessoa física, sem CPF, e o Asaas está no compartilhamento", () => {
+    pagina("privacidade.html", "/privacidade.html");
+    ["cliente", "profissional"].forEach((id) => {
+      const p = document.getElementById(id).textContent;
+      expect(p).toMatch(/André Henrique de Oliveira Paulo, pessoa física/);
+      expect(p).toMatch(/gateway de pagamento Asaas/);
+      expect(p).not.toMatch(/Os Paulo/);
+    });
+  });
+
+  test("termos: o cliente lê como paga e o profissional lê a taxa, a dívida e o CPF", () => {
+    pagina("termos.html", "/termos.html");
+    expect(document.getElementById("cliente").textContent).toMatch(/pelo gateway Asaas/);
+    const p = document.getElementById("profissional").textContent;
+    expect(p).toMatch(/taxas, que são pagas por você/);
+    expect(p).toMatch(/até R\$ 5,00 por serviço/);
+    expect(p).toMatch(/CPF em até 7 dias/);
+  });
+
+  test.each(["cliente", "parceiro"])("artigo do preço (%s) não diz que o app nunca cobra do profissional", (t) => {
+    pagina(`artigos/${t}/por-que-o-preco-muda.html`, `/artigos/${t}/por-que-o-preco-muda.html`);
+    expect(document.body.textContent).not.toMatch(/nunca cobra do profissional/);
+  });
+});
+
 // DEC-219: os artigos de exclusão seguem a Política (código aleatório, sem "usuário removido").
 describe("artigos de excluir conta", () => {
   test.each(["cliente", "parceiro"])("%s: texto aleatório, foto apagada, sem 'usuário removido'", (t) => {
