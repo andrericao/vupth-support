@@ -29,6 +29,8 @@
   espera.textContent = "Carregando o artigo…";
   principal.insertAdjacentElement("beforebegin", espera);
   principal.hidden = true;
+  var nesta = document.getElementById("nesta"); // os títulos do artigo só aparecem com ele
+  if (nesta) nesta.hidden = true;
   var limite = new Promise(function (r) { setTimeout(function () { r([]); }, 90000); });
   var resposta = fetch("https://vupth-backend-ia.onrender.com/features/articles")
     .then(function (r) { return r.ok ? r.json() : []; })
@@ -36,6 +38,7 @@
   Promise.race([resposta, limite])
     .then(function (lista) {
       var meu = (Array.isArray(lista) ? lista : []).filter(function (x) { return x.article_path === caminho; })[0];
+      if (nesta) nesta.hidden = !meu;
       if (!meu) oculta();
       else if (meu.release !== "ALL") {
         var faixa = document.createElement("p");
