@@ -22,10 +22,11 @@
 
   function ganho(c) {
     var valor = c.value_percent != null ? c.value_percent + "%" : c.value_amount != null ? reais(c.value_amount) : "";
+    if (!valor && c.type !== "FEE_WAIVER") return null;
     if (c.type === "DISCOUNT") return "Desconto de " + valor + " no corte";
     if (c.type === "FEE_WAIVER") return "Sem a taxa do app";
     if (c.type === "REFERRAL_BONUS") return valor + " por cliente indicado";
-    return valor || null;
+    return valor;
   }
   function data(iso) {
     var d = new Date(iso);
