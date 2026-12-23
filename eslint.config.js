@@ -12,4 +12,8 @@ module.exports = [
       globals: { ...globals.browser, ...globals.node, ...globals.jest },
     },
   },
+  {
+    files: ["**/*.mjs"],
+    languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: { ...globals.node } },
+  },
 ];
