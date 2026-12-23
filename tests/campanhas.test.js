@@ -90,4 +90,26 @@ describe("cupons e promoções (site-novo-da-design)", () => {
     const c = await cartao({ type: "FEE_WAIVER", remaining_slots: 0, max_redemptions: 5 });
     expect(c.textContent).toContain("Vagas restantes: 0 de 5");
   });
+
+  test("enquanto a rota não responde: 'Carregando', mesmo trocando de perfil; depois vale o perfil escolhido", async () => {
+    let responde;
+    pagina("campanhas.html", "/campanhas.html");
+    global.fetch = jest.fn(() => new Promise((r) => { responde = r; }));
+    roda("campanhas.js");
+    expect(lista().textContent).toBe("Carregando…");
+    document.querySelector('[data-perfil="dono"]').click();
+    expect(lista().textContent).toBe("Carregando…");
+    responde({ ok: true, json: () => Promise.resolve(CAMPANHAS) });
+    await espera();
+    expect(document.querySelector('[data-perfil="dono"]').getAttribute("aria-current")).toBe("page");
+    expect(lista().textContent).toContain("Só dono");
+    expect(lista().textContent).not.toContain("Carregando");
+  });
+
+  test("falha da rede: só o aviso, sem 'Carregando' nem 'Nenhuma campanha', também ao trocar de perfil", async () => {
+    await abre({});
+    document.querySelector('[data-perfil="dono"]').click();
+    expect(lista().textContent).toBe("");
+    expect(document.getElementById("aviso").hidden).toBe(false);
+  });
 });
