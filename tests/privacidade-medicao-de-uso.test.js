@@ -21,7 +21,10 @@ describe.each(["cliente", "profissional"])("medição de uso (%s)", (id) => {
   test("guarda 12 meses e diz como desligar", () => {
     const t = parte(id);
     expect(t).toMatch(/Medição de uso: 12 meses/);
-    expect(t).toMatch(/desligar a medição de uso quando quiser, no app \(Perfil, Medição de uso\)/);
+    // Na área do dono a aba se chama Menu.
+    const [lista, frase] = id === "cliente" ? ["Perfil", "no Perfil"] : ["Perfil ou Menu", "no Perfil ou no Menu"];
+    expect(t).toContain(`desligar a medição de uso quando quiser, no app (${lista}, Medição de uso)`);
+    expect(t).toContain(`Você pode desligar ${frase}.`);
   });
 });
 
