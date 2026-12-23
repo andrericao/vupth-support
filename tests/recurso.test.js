@@ -43,6 +43,45 @@ describe("artigo de recurso (a chave só exibe ou oculta)", () => {
     expect(principal().textContent).toMatch(/ainda não está disponível/);
   });
 
+  test("resposta que não é lista: artigo oculto, com o aviso", async () => {
+    await abreArtigo({ "/features/articles": { message: "erro" } });
+    expect(principal().hidden).toBe(false);
+    expect(principal().textContent).toMatch(/ainda não está disponível/);
+  });
+
+  test("enquanto o Backend não responde: 'Carregando', sem mostrar o artigo; depois ele aparece", async () => {
+    let responde;
+    pagina(ARQ, "/" + ARQ);
+    global.fetch = jest.fn(() => new Promise((r) => { responde = r; }));
+    roda("recurso.js");
+    await espera();
+    const aviso = document.querySelector("[role='status']");
+    expect(aviso.textContent).toBe("Carregando o artigo…");
+    expect(aviso.closest("[hidden]")).toBeNull();
+    expect(principal().hidden).toBe(true);
+    responde({ ok: true, json: () => Promise.resolve([{ article_path: CAMINHO, release: "ALL" }]) });
+    await espera();
+    expect(document.querySelector("[role='status']")).toBeNull();
+    expect(principal().hidden).toBe(false);
+    expect(principal().querySelector("h1").textContent).toMatch(/Taxas do app/);
+  });
+
+  test("sem resposta em 90 segundos: desiste e mostra o aviso", async () => {
+    jest.useFakeTimers();
+    try {
+      pagina(ARQ, "/" + ARQ);
+      global.fetch = jest.fn(() => new Promise(() => {}));
+      roda("recurso.js");
+      await jest.advanceTimersByTimeAsync(89000);
+      expect(principal().hidden).toBe(true);
+      await jest.advanceTimersByTimeAsync(1000);
+      expect(principal().hidden).toBe(false);
+      expect(principal().textContent).toMatch(/ainda não está disponível/);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   test("página sem data-recurso não é tocada", () => {
     pagina("artigos/cliente/entrar-na-fila.html", "/artigos/cliente/entrar-na-fila.html");
     fetchFalso({});
