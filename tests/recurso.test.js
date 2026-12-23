@@ -43,6 +43,27 @@ describe("artigo de recurso (a chave só exibe ou oculta)", () => {
     expect(principal().textContent).toMatch(/ainda não está disponível/);
   });
 
+  test("'Nesta página' não mostra os títulos enquanto espera nem com a chave desligada", async () => {
+    let responde;
+    const abre = () => {
+      pagina(ARQ, "/" + ARQ);
+      global.fetch = jest.fn((u) => (u.includes("/features/") ? new Promise((r) => { responde = r; }) : Promise.resolve({ ok: true, json: () => Promise.resolve([]) })));
+      roda("artigo.js");
+      roda("recurso.js");
+    };
+    const nesta = () => document.getElementById("nesta");
+    abre();
+    expect(nesta().textContent).toMatch(/O que são as taxas/);
+    expect(nesta().hidden).toBe(true);
+    responde({ ok: true, json: () => Promise.resolve([]) });
+    await espera();
+    expect(nesta().hidden).toBe(true);
+    abre();
+    responde({ ok: true, json: () => Promise.resolve([{ article_path: CAMINHO, release: "ALL" }]) });
+    await espera();
+    expect(nesta().hidden).toBe(false);
+  });
+
   test("resposta que não é lista: artigo oculto, com o aviso", async () => {
     await abreArtigo({ "/features/articles": { message: "erro" } });
     expect(principal().hidden).toBe(false);

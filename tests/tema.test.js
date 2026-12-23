@@ -8,7 +8,7 @@ const PARES = {
   green: "brand-green", onGreen: "on-green", greenTint: "green-tint", onGreenTint: "on-green-tint",
   background: "bg", surface: "surface", surfaceAlt: "surface-alt", textPrimary: "text-primary",
   textSecondary: "text-secondary", textPlaceholder: "text-placeholder", border: "border",
-  danger: "danger", dangerTint: "danger-tint",
+  danger: "danger", dangerTint: "danger-tint", accentPeach: "accent-peach", onAccentPeach: "on-accent-peach",
 };
 
 const vars = (bloco) => Object.fromEntries([...bloco.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
@@ -51,6 +51,26 @@ describe("tema do tokens.json", () => {
       const t = v.tema === "claro" ? claro : escuro;
       expect(razao(t[PARES[v.texto]], t[PARES[v.fundo]])).toBeGreaterThanOrEqual(v.minimo);
     });
+
+  // Os pares que o site usa de verdade: toda regra que define fundo e texto juntos.
+  const regras = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, corpo]) => ({ sel: sel.trim(), corpo }));
+  const cor = (corpo, prop) => (corpo.match(new RegExp(`(?:^|[;\\s])${prop}:\\s*var\\(--([\\w-]+)\\)`)) || [])[1];
+  const pares = regras.map((r) => [r.sel, cor(r.corpo, "color"), cor(r.corpo, "background")]).filter(([, t, f]) => t && f);
+
+  test("contraste de cada regra com fundo e texto: 4,5 nos dois temas", () => {
+    expect(pares.length).toBeGreaterThan(10);
+    const fracos = pares.flatMap(([sel, t, f]) => [["claro", claro], ["escuro", escuro]]
+      .filter(([, tema]) => razao(tema[t], tema[f]) < 4.5).map(([nome]) => `${sel} (${nome}): ${t} sobre ${f}`));
+    expect(fracos).toEqual([]);
+  });
+
+  test("quem tira o contorno do foco põe outra marca no lugar", () => {
+    const semMarca = regras.filter((r) => /outline:\s*(none|0)/.test(r.corpo)).map((r) => r.sel).filter((sel) => {
+      const base = sel.split(/[ :]/)[0];
+      return !regras.some((r) => /:focus/.test(r.sel) && r.sel.includes(base) && /box-shadow:[^;]*var\(--foco\)/.test(r.corpo));
+    });
+    expect(semMarca).toEqual([]);
+  });
 
   test("o botão 'Escuro' dá as mesmas cores do sistema escuro", () => {
     expect(escuroForcado).toEqual(escuro);
