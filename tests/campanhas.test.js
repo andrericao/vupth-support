@@ -59,4 +59,35 @@ describe("cupons e promoções (site-novo-da-design)", () => {
     expect(document.getElementById("aviso").hidden).toBe(false);
     expect(document.getElementById("aviso").textContent).toContain("Não foi possível carregar");
   });
+
+  const cartao = async (campanha) => {
+    await abre({ "/campaigns/active": [{ name: "X", audience: "CLIENT", ...campanha }] });
+    return lista().querySelector("article.campanha");
+  };
+
+  test.each([
+    [{ type: "DISCOUNT", value_percent: 10 }, "Desconto de 10% no corte"],
+    [{ type: "DISCOUNT", value_amount: "7.5" }, "Desconto de R$ 7,50 no corte"],
+    [{ type: "REFERRAL_BONUS", value_amount: 3 }, "R$ 3,00 por cliente indicado"],
+    [{ type: "FEE_WAIVER" }, "Sem a taxa do app"],
+  ])("o ganho de %j", async (campanha, texto) => {
+    expect((await cartao(campanha)).querySelector(".valor").textContent).toBe(texto);
+  });
+
+  test.each(["DISCOUNT", "REFERRAL_BONUS"])("%s sem valor: o cartão sai sem a linha do ganho", async (type) => {
+    const c = await cartao({ type });
+    expect(c.querySelector("h2").textContent).toBe("X");
+    expect(c.querySelector(".valor")).toBeNull();
+  });
+
+  test("a validade é o dia no fuso de quem lê", async () => {
+    const fim = "2026-10-29T02:59:59Z";
+    const c = await cartao({ type: "FEE_WAIVER", ends_at: fim });
+    expect(c.textContent).toContain("Válida até: " + new Date(fim).toLocaleDateString("pt-BR"));
+  });
+
+  test("sem vagas: mostra 0, não esconde a linha", async () => {
+    const c = await cartao({ type: "FEE_WAIVER", remaining_slots: 0, max_redemptions: 5 });
+    expect(c.textContent).toContain("Vagas restantes: 0 de 5");
+  });
 });
