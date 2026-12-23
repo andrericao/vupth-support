@@ -12,7 +12,7 @@ const htmls = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
 const paginas = htmls(raiz);
 
 const LEGAL = '<div class="rodape-base"><span>© 2026 VUPTH</span><p class="rodape-legal"><a href="/termos.html">Termos de uso</a> · <a href="/privacidade.html">Política de privacidade</a></p></div>';
-const regra = (css, sel) => css.match(new RegExp(`\\n${sel.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`))[1];
+const regra = (css, sel) => css.match(new RegExp(`\\n${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))[1];
 const rodapeDe = (html) => html.match(/<footer class="rodape"[\s\S]*<\/footer>/)[0];
 
 describe("rodapé igual em todas as páginas, com os termos no fim", () => {

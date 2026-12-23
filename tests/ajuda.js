@@ -7,7 +7,9 @@ const RAIZ = path.resolve(__dirname, "..");
 function pagina(arquivo, url) {
   const html = fs.readFileSync(path.join(RAIZ, arquivo), "utf8");
   window.history.pushState({}, "", url);
-  document.body.innerHTML = html.replace(/^[\s\S]*<body[^>]*>/i, "").replace(/<\/body>[\s\S]*$/i, "").replace(/<script[\s\S]*?<\/script>/gi, "");
+  const lida = new DOMParser().parseFromString(html, "text/html");
+  lida.querySelectorAll("script").forEach((e) => e.remove());
+  document.body.innerHTML = lida.body.innerHTML;
 }
 
 // Executa o script do site (IIFE) com o DOM atual, instrumentado pela cobertura.
