@@ -12,7 +12,8 @@
 
   var aviso = document.getElementById("aviso");
   var lista = document.getElementById("lista");
-  var todas = [];
+  var todas = null; // null: a rota ainda não respondeu
+  var escolhido = "cliente", falhou = false;
 
   // Sempre "R$ 53,90" e "R$ 1.234,56" (valor-em-reais-padronizado).
   function reais(v) {
@@ -52,12 +53,21 @@
     caixa.appendChild(p);
     lista.appendChild(caixa);
   }
+  function carregando() {
+    var p = document.createElement("p");
+    p.className = "vazio";
+    p.textContent = "Carregando…";
+    lista.appendChild(p);
+  }
   function mostra(perfil) {
+    escolhido = perfil;
     lista.textContent = "";
     Array.prototype.forEach.call(document.querySelectorAll("[data-perfil]"), function (b) {
       if (b.getAttribute("data-perfil") === perfil) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
+    if (falhou) return;
+    if (!todas) { carregando(); return; }
     var itens = todas.filter(function (c) { return !c.audience || c.audience === AUDIENCIA[perfil]; });
     if (!itens.length) { vazio(); return; }
     itens.forEach(function (c) {
@@ -96,7 +106,8 @@
     avisa("Os cupons e promoções ainda não estão disponíveis aqui. Volte em breve.");
     return;
   }
+  mostra(escolhido);
   fetch(ENDPOINT).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-    .then(function (d) { todas = Array.isArray(d) ? d : []; mostra("cliente"); })
-    .catch(function () { avisa("Não foi possível carregar os cupons e promoções agora."); });
+    .then(function (d) { todas = Array.isArray(d) ? d : []; mostra(escolhido); })
+    .catch(function () { falhou = true; mostra(escolhido); avisa("Não foi possível carregar os cupons e promoções agora."); });
 })();
