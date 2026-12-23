@@ -293,31 +293,41 @@
     if (!algum) cats.appendChild(el("p", { class: "vazio", texto: "Nada aqui neste filtro." }));
   }
 
-  function carrega() {
-    var le = function (url) { return fetch(url).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); };
-    return Promise.all(INDICES.map(le).concat([le(INDICE_RECURSOS), le(RECURSOS)])).then(function (listas) {
-      var visiveis = listas.pop(), recursos = listas.pop();
-      var base = [].concat.apply([], listas);
-      recursos.forEach(function (a) {
-        var v = visiveis.filter(function (x) { return x.article_path === a.recurso; })[0];
-        if (!v) return;
-        a.parcial = v.release !== "ALL";
-        base.push(a);
-      });
-      artigos = base.map(prepara);
-    });
+  // Sem resposta, com erro ou fora do formato: lista vazia.
+  function le(url) {
+    return fetch(url).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (d) { return Array.isArray(d) ? d : []; })
+      .catch(function () { return []; });
   }
 
   function inicia() {
     var campo = document.getElementById("busca");
-    carrega().then(function () {
-      var r = rota();
+    var r = rota(), pronto = false;
+    var visiveis = le(RECURSOS); // já acorda o Backend, sem segurar a página
+    var recursos = le(INDICE_RECURSOS);
+
+    Promise.all(INDICES.map(le)).then(function (listas) {
+      artigos = [].concat.apply([], listas).map(prepara);
+      pronto = true;
       if (r.perfil) mostraPerfil(r);
       else mostraInicio();
       var q = new URLSearchParams(location.search).get("q");
-      if (q) { campo.value = q; busca(q); }
+      if (q && !campo.value) campo.value = q;
+      if (campo.value) busca(campo.value); // também o que foi digitado durante a carga
+      return Promise.all([recursos, visiveis]);
+    }).then(function (d) {
+      // Os artigos de recurso entram quando o Backend responder: ele pode levar perto de 1 minuto.
+      var novos = d[0].filter(function (a) {
+        var v = d[1].filter(function (x) { return x.article_path === a.recurso; })[0];
+        if (v) a.parcial = v.release !== "ALL";
+        return v;
+      });
+      if (!novos.length) return;
+      artigos = artigos.concat(novos.map(prepara));
+      if (r.perfil) mostraPerfil(r);
+      if (campo.value) busca(campo.value);
     });
-    campo.addEventListener("input", function () { busca(campo.value); });
+    campo.addEventListener("input", function () { if (pronto) busca(campo.value); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inicia);
   else inicia();
