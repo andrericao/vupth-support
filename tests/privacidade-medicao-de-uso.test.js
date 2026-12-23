@@ -9,8 +9,12 @@ const parte = (id) => {
 describe.each(["cliente", "profissional"])("medição de uso (%s)", (id) => {
   test("diz quem recebe, o que vai, o que nunca vai e a base legal", () => {
     const t = parte(id);
-    expect(t).toMatch(/medição de uso do app \(PostHog, com servidor na União Europeia\)/);
+    expect(t).toMatch(/medição de uso do app \(PostHog, com servidor nos Estados Unidos\)/);
     expect(t).toMatch(/código aleatório do aparelho, sem nome, e-mail, telefone, CPF, endereço, chave Pix nem o que você digita/);
+    // DEC-495: servidor nos Estados Unidos; todo envio leva o IP.
+    expect(t).toMatch(/esses dados são transferidos para outro país\. \(Ponto provisório, até a revisão de um advogado\.\)/);
+    expect(t).toMatch(/O envio leva também o endereço IP do aparelho/);
+    expect(t).not.toMatch(/União Europeia/);
     expect(t).toMatch(/Não gravamos a sua tela\. Base: legítimo interesse/);
   });
 
