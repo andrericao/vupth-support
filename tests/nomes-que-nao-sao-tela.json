@@ -1,0 +1,39 @@
+{
+  "cliente": [
+    "1º e 2º atraso:",
+    "Uma fila por vez.",
+    "A ordem é a de chegada.",
+    "Fila fechada não aceita ninguém novo.",
+    "Logo depois de entrar, sair não custa nada.",
+    "Depois disso, faltando 1 hora ou menos para a sua vez, sair gera multa.",
+    "A troca é combinada entre duas pessoas.",
+    "É anônima.",
+    "Vale até acontecer algo com o seu atendimento",
+    "Quem foi chamado e não chegou",
+    "A multa é cobrada no próximo atendimento",
+    "O total sobe até o próximo ,90.",
+    "andrericao",
+    "Apagado de vez:",
+    "Mantido sem identificar você:",
+    "Registro técnico:",
+    "Não perturbe",
+    "É quase a sua vez!",
+    ",90",
+    "O profissional recebe o preço que definiu.",
+    "Quem está logo antes ou logo depois de você",
+    "As outras pessoas da fila",
+    "Ninguém vê quem pediu nem quem aceitou."
+  ],
+  "parceiro": [
+    "Repetir segunda",
+    "Você ainda é dono de uma loja. Apague a loja ou passe a posse para um profissional antes de excluir a sua conta.",
+    "A sua loja ainda tem clientes na fila. Espere a fila esvaziar antes de excluir a sua conta.",
+    "Você ainda tem atendimentos em andamento. Termine ou cancele esses atendimentos antes de excluir a sua conta.",
+    "Você ainda está em uma fila. Saia da fila (ou espere ser atendido) antes de excluir a sua conta.",
+    "andrericao",
+    "Apagado de vez:",
+    "Mantido sem identificar você:",
+    "Registro técnico:",
+    ",90"
+  ]
+}
