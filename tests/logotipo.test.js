@@ -22,8 +22,8 @@ describe("logotipo VUPTH em todas as abas (logotipo-nas-abas, site-novo-da-desig
     expect(regra).toMatch(/background: currentColor/);
   });
 
-  test("o logotipo é o da Design (byte a byte)", () => {
-    const da = path.join(raiz, "..", "vupth-docs", "fontes", "design", "marca", "v.svg");
+  test("o logotipo é o de referência, com os riscos à esquerda (DEC-546)", () => {
+    const da = path.join(raiz, "..", "vupth-docs", "assets", "marca", "v.svg");
     if (!fs.existsSync(da)) return;
     expect(fs.readFileSync(path.join(raiz, "marca", "v.svg"))).toEqual(fs.readFileSync(da));
   });
