@@ -39,6 +39,12 @@ describe("multas nos artigos do cliente", () => {
   });
 });
 
+test("no 3º atraso o cliente sai da fila", () => {
+  for (const f of ["cliente/atrasos", "cliente/como-a-fila-funciona", "cliente/chegada-e-nao-cheguei", "parceiro/atrasos"]) {
+    expect(le(`artigos/${f}.html`)).toMatch(/3º[^\n]*(você|ele) sai da fila/);
+  }
+});
+
 test("arredondamento: os exemplos sobem até o próximo ,90", () => {
   const cent = (v) => Number(v.replace(/\D/g, ""));
   const pares = [...artigo("como-o-valor-e-calculado").matchAll(/R\$ (\d+,\d{2}) vira R\$ (\d+,\d{2})/g)];
