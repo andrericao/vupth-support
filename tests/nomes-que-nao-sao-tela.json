@@ -41,6 +41,9 @@
       "Solicitar atendimento",
       "Solicitar agendamento"
     ],
-    "parceiro": []
+    "parceiro": [
+      "Receita do período",
+      "60 dias"
+    ]
   }
 }
