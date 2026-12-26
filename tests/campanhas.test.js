@@ -112,4 +112,16 @@ describe("cupons e promoções (site-novo-da-design)", () => {
     expect(lista().textContent).toBe("");
     expect(document.getElementById("aviso").hidden).toBe(false);
   });
+
+  test("desligada (ATIVO = false): só o aviso, sem chamar o servidor", () => {
+    const fonte = require("fs").readFileSync(require("path").join(__dirname, "..", "campanhas.js"), "utf8");
+    expect(fonte).toContain("var ATIVO = true;");
+    pagina("campanhas.html", "/campanhas.html");
+    fetchFalso({ "/campaigns/active": CAMPANHAS });
+    new Function(fonte.replace("var ATIVO = true;", "var ATIVO = false;"))();
+    expect(document.getElementById("aviso").textContent).toContain("ainda não estão disponíveis");
+    expect(document.getElementById("aviso").hidden).toBe(false);
+    expect(lista().querySelector("article.campanha")).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
