@@ -40,6 +40,9 @@
     "cliente": [
       "Solicitar atendimento"
     ],
-    "parceiro": []
+    "parceiro": [
+      "Receita do período",
+      "60 dias"
+    ]
   }
 }
