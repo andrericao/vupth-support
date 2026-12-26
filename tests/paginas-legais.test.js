@@ -144,7 +144,7 @@ describe("rascunho dos termos com o pagamento pelo app", () => {
     pagina("termos.html", "/termos.html");
     expect(document.getElementById("cliente").textContent).toMatch(/pelo gateway Asaas/);
     const p = document.getElementById("profissional").textContent;
-    expect(p).toMatch(/taxas, que são pagas por você/);
+    expect(p).toMatch(/Você escolhe quem paga as taxas/);
     expect(p).toMatch(/até R\$ 5,00 por serviço/);
     expect(p).toMatch(/CPF em até 7 dias/);
   });
