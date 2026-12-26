@@ -38,7 +38,8 @@
   ],
   "no_trem": {
     "cliente": [
-      "Solicitar atendimento"
+      "Solicitar atendimento",
+      "Solicitar agendamento"
     ],
     "parceiro": []
   }
