@@ -35,5 +35,11 @@
     "Mantido sem identificar você:",
     "Registro técnico:",
     ",90"
-  ]
+  ],
+  "no_trem": {
+    "cliente": [
+      "Solicitar atendimento"
+    ],
+    "parceiro": []
+  }
 }
